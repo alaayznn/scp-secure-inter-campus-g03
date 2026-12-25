@@ -1,0 +1,10 @@
+2026-12-18T20:50:39+00:00
+$ git rev-parse --is-shallow-repository
+false
+OK complete local checkout
+$ python3 tools/scan_secrets.py --check-only
+Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+OK reachable Git history scanned
+Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+python3 tests/rebuild.py
+Git scan clean. A fresh PKI and six rebuilt nodes reproduced all recorded statuses. See rebuild_review.txt.

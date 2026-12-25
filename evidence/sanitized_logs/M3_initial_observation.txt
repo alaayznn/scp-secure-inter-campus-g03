@@ -1,0 +1,121 @@
+2026-12-18T20:20:51+00:00
+$ docker exec scp-g03-m1-gw-hq-1 bash /work/lab/roles/wan-iface.sh
+eth1
+OK gw-hq WAN interface
+$ docker exec scp-g03-m1-gw-hq-1 timeout -s INT 8 tcpdump -Z root -i eth1 -s 0 -U -w /tmp/scp03-wan.pcap 'ip and (net 172.16.3.0/24 or net 10.3.0.0/16)'
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -D - http://portal.g03.scp.lab/baseline.txt
+HTTP/1.1 308 Permanent Redirect
+Server: nginx
+Date: Fri, 18 Dec 2026 20:20:53 GMT
+Content-Type: text/html
+Content-Length: 164
+Connection: keep-alive
+Location: https://portal.g03.scp.lab/baseline.txt
+
+<html>
+<head><title>308 Permanent Redirect</title></head>
+<body>
+<center><h1>308 Permanent Redirect</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+OK M1 HTTP request redirected
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK marker delivered
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --rekey --ike campus
+rekey completed successfully
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK service after IKE rekey
+tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+82 packets captured
+82 packets received by filter
+0 packets dropped by kernel
+
+OK tcpdump terminated normally
+$ docker exec scp-g03-m1-gw-hq-1 tshark -n -r /tmp/scp03-wan.pcap -T fields -e frame.number -e ip.src -e ip.dst -e ip.proto -e udp.dstport
+Running as user "root" and group "root". This could be dangerous.
+1	172.16.3.20	172.16.3.10	50	
+2	10.3.2.10	10.3.1.10	6	
+3	172.16.3.10	172.16.3.20	50	
+4	172.16.3.20	172.16.3.10	50	
+5	10.3.2.10	10.3.1.10	6	
+6	172.16.3.20	172.16.3.10	50	
+7	10.3.2.10	10.3.1.10	6	
+8	172.16.3.10	172.16.3.20	50	
+9	172.16.3.10	172.16.3.20	50	
+10	172.16.3.20	172.16.3.10	50	
+11	10.3.2.10	10.3.1.10	6	
+12	172.16.3.20	172.16.3.10	50	
+13	10.3.2.10	10.3.1.10	6	
+14	172.16.3.10	172.16.3.20	50	
+15	172.16.3.20	172.16.3.10	50	
+16	10.3.2.10	10.3.1.10	6	
+17	172.16.3.20	172.16.3.10	50	
+18	10.3.2.10	10.3.1.10	6	
+19	172.16.3.10	172.16.3.20	50	
+20	172.16.3.20	172.16.3.10	50	
+21	10.3.2.10	10.3.1.10	6	
+22	172.16.3.20	172.16.3.10	50	
+23	10.3.2.10	10.3.1.10	6	
+24	172.16.3.10	172.16.3.20	50	
+25	172.16.3.10	172.16.3.20	50	
+26	172.16.3.10	172.16.3.20	50	
+27	172.16.3.20	172.16.3.10	50	
+28	172.16.3.20	172.16.3.10	50	
+29	10.3.2.10	10.3.1.10	6	
+30	10.3.2.10	10.3.1.10	6	
+31	172.16.3.20	172.16.3.10	50	
+32	10.3.2.10	10.3.1.10	6	
+33	172.16.3.20	172.16.3.10	50	
+34	10.3.2.10	10.3.1.10	6	
+35	172.16.3.10	172.16.3.20	50	
+36	172.16.3.10	172.16.3.20	50	
+37	172.16.3.20	172.16.3.10	50	
+38	10.3.2.10	10.3.1.10	6	
+39	172.16.3.10	172.16.3.20	50	
+40	172.16.3.10	172.16.3.20	50	
+41	172.16.3.20	172.16.3.10	50	
+42	10.3.2.10	10.3.1.10	6	
+43	172.16.3.10	172.16.3.20	50	
+44	172.16.3.10	172.16.3.20	50	
+45	172.16.3.20	172.16.3.10	50	
+46	10.3.2.10	10.3.1.10	6	
+47	172.16.3.10	172.16.3.20	50	
+48	172.16.3.20	172.16.3.10	17	500
+49	172.16.3.10	172.16.3.20	17	500
+50	172.16.3.20	172.16.3.10	17	500
+51	172.16.3.10	172.16.3.20	17	500
+52	172.16.3.20	172.16.3.10	50	
+53	10.3.2.10	10.3.1.10	6	
+54	172.16.3.10	172.16.3.20	50	
+55	172.16.3.20	172.16.3.10	50	
+56	10.3.2.10	10.3.1.10	6	
+57	172.16.3.20	172.16.3.10	50	
+58	10.3.2.10	10.3.1.10	6	
+59	172.16.3.10	172.16.3.20	50	
+60	172.16.3.10	172.16.3.20	50	
+61	172.16.3.10	172.16.3.20	50	
+62	172.16.3.20	172.16.3.10	50	
+63	172.16.3.20	172.16.3.10	50	
+64	10.3.2.10	10.3.1.10	6	
+65	10.3.2.10	10.3.1.10	6	
+66	172.16.3.20	172.16.3.10	50	
+67	10.3.2.10	10.3.1.10	6	
+68	172.16.3.20	172.16.3.10	50	
+69	10.3.2.10	10.3.1.10	6	
+70	172.16.3.10	172.16.3.20	50	
+71	172.16.3.10	172.16.3.20	50	
+72	172.16.3.10	172.16.3.20	50	
+73	172.16.3.20	172.16.3.10	50	
+74	10.3.2.10	10.3.1.10	6	
+75	172.16.3.10	172.16.3.20	50	
+76	172.16.3.20	172.16.3.10	50	
+77	10.3.2.10	10.3.1.10	6	
+78	172.16.3.10	172.16.3.20	50	
+79	172.16.3.10	172.16.3.20	50	
+80	172.16.3.20	172.16.3.10	50	
+81	10.3.2.10	10.3.1.10	6	
+82	172.16.3.10	172.16.3.20	50
+all captured IP packets restricted to ESP or IKE ports between pinned addresses

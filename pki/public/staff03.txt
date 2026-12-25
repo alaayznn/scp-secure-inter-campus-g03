@@ -1,0 +1,47 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            1a:8a:13:a7:17:85:85:d4:24:77:b0:dd:07:e9:e9:b5:30:ac:28:2c
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Issuing CA g03
+        Validity
+            Not Before: Dec 18 20:17:12 2026 GMT
+            Not After : Dec 18 20:17:12 2027 GMT
+        Subject: CN=staff03
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:a3:2f:eb:43:ad:62:b1:f4:9a:65:e1:95:28:b5:
+                    fb:b5:f8:5e:ac:b5:3f:03:57:a1:67:2e:48:d7:79:
+                    5c:82:09:e7:32:20:53:7e:58:dc:20:f3:37:95:0f:
+                    4d:98:84:26:79:ac:92:16:b5:f4:4f:17:2a:83:2a:
+                    19:54:2c:7e:32
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication
+            X509v3 Subject Alternative Name: 
+                email:staff03@g03.scp.lab
+            X509v3 Subject Key Identifier: 
+                65:09:EE:9E:3E:20:5C:97:6A:B5:37:5B:EA:3E:78:B3:7E:C7:EA:00
+            X509v3 Authority Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://pki.g03.scp.lab/crl/issuing.crl
+
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:65:02:31:00:ad:3d:be:1e:f0:5a:5c:f1:db:83:c8:d6:6a:
+        3a:65:9d:4e:6d:c5:d3:d7:71:92:0f:39:ec:dd:6e:6d:1c:82:
+        09:de:f0:cd:4e:fe:c4:fe:5a:c2:e0:7e:18:89:13:e9:c9:02:
+        30:25:9f:3e:9c:14:71:0a:b4:8f:2c:a2:0a:ae:3a:6b:37:97:
+        31:50:d9:a4:8d:13:9c:cd:46:56:4b:74:42:04:b5:5a:c3:82:
+        0b:32:21:92:2b:31:49:d9:9c:fa:d6:7c:38

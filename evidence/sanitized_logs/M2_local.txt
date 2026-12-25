@@ -1,0 +1,63 @@
+Windows loopback, temporary signing state. Command: python tests/portal.py --export
+OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
+nginx version: nginx/1.30.9
+root/root.crt: OK
+issuing/issuing.crt: OK
+portal.crt: OK
+gw-hq.crt: OK
+gw-branch.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+portal.crt: OK
+OK independent CA chain refused
+nginx: the configuration file <test-site>/portal.conf syntax is ok
+nginx: configuration file <test-site>/portal.conf test is successful
+CN=AABU SCP Issuing CA g03
+error 20 at 1 depth lookup: unable to get local issuer certificate
+error <second-build>\portal.crt: verification failed
+gw-hq.crt: OK
+gw-branch.crt: OK
+OK public HTTPS and HSTS
+OK TLSv1_2
+OK TLSv1_3
+OK canonical redirect
+OK staff03 before revocation
+OK T3 verified staff01
+OK T3 verified staff02
+OK T4 /staff None generic 403
+OK T4 /staff staff03 generic 403
+OK T4 /staff/ None generic 403
+OK T4 /staff/ staff03 generic 403
+OK T4 /staff/reports None generic 403
+OK T4 /staff/reports staff03 generic 403
+OK T4 /%73taff/ None generic 403
+OK T4 /%73taff/ staff03 generic 403
+OK root CRL bytes
+OK issuing CRL bytes
+OK OpenSSL revocation error 23
+CN=staff03
+error 23 at 0 depth lookup: certificate revoked
+error staff03.crt: verification failed
+Portal serial 4112B2A7064BE1654C2E8F6EB30866F81DAD10C7 => 6F77B6656817B0E537DA707E1E0F2F46F5179DEE successful requests during reload 12
+OK post-rotation staff access
+OK nginx log subject="CN=staff01"
+OK nginx log verify="NONE"
+OK nginx log certificate revoked
+2026-12-18T23:17:20+03:00 308 "/staff/" - - verify="-" subject="-"
+2026-12-18T23:17:20+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-18T23:17:23+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-18T23:17:23+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-18T23:17:24+03:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T23:17:24+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+2026-12-18T23:17:24+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff02"
+2026-12-18T23:17:24+03:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T23:17:24+03:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T23:17:24+03:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T23:17:24+03:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T23:17:24+03:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T23:17:24+03:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T23:17:27+03:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"

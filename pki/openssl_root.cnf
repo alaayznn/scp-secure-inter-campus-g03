@@ -1,0 +1,33 @@
+[req]
+distinguished_name = dn
+[dn]
+[ca]
+default_ca = root
+[root]
+dir = ./root
+serial = $dir/serial
+database = $dir/index
+new_certs_dir = $dir
+certificate = $dir/root.crt
+private_key = $dir/root.key
+crlnumber = $dir/number
+crl_extensions = crl_ext
+default_crl_days = 30
+default_md = sha384
+policy = names
+unique_subject = no
+[names]
+commonName = supplied
+[root_profile]
+basicConstraints = critical,CA:true,pathlen:1
+keyUsage = critical,keyCertSign,cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+[issuing_profile]
+basicConstraints = critical,CA:true,pathlen:0
+keyUsage = critical,keyCertSign,cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+crlDistributionPoints = URI:http://pki.g03.scp.lab/crl/root.crl
+[crl_ext]
+authorityKeyIdentifier = keyid:always

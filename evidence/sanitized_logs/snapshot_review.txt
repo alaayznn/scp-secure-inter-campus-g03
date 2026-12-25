@@ -1,0 +1,5 @@
+2026-12-18T20:51:51.617088+00:00 G03 offline check | python3 tools/verify_snapshot.py
+PASS  Nine signed public profiles and two signed CRL snapshots. Historical validity periods only.
+PASS  Two independent captures, 30 evidence records and matching report copies.
+PARTIAL T5, T6, T8, T10, T12b, T13
+NOT RUN T12a

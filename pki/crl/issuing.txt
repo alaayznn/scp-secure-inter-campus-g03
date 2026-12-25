@@ -1,0 +1,22 @@
+Certificate Revocation List (CRL):
+        Version 2 (0x1)
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Issuing CA g03
+        Last Update: Dec 18 20:17:21 2026 GMT
+        Next Update: Dec 19 20:17:21 2026 GMT
+        CRL extensions:
+            X509v3 Authority Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 CRL Number: 
+                4097
+Revoked Certificates:
+    Serial Number: 1A8A13A7178585D42477B0DD07E9E9B530AC282C
+        Revocation Date: Dec 18 20:17:21 2026 GMT
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:65:02:30:25:6a:d6:a7:2a:03:71:74:83:0c:e0:db:c2:f5:
+        88:4e:12:95:5e:94:d8:65:60:6b:e7:97:de:52:a5:37:f0:a6:
+        a1:f9:e2:cf:2d:3a:4b:59:ea:bb:28:9b:69:cf:d5:57:02:31:
+        00:b6:fa:95:97:6e:fb:ab:6b:65:90:72:89:e9:9d:1f:a5:d0:
+        ac:c3:2a:31:9b:0b:d5:75:be:41:e3:4a:00:ae:3d:11:47:c7:
+        a9:68:c0:a4:ec:57:21:69:7c:6f:ef:99:e1

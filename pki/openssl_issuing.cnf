@@ -1,0 +1,47 @@
+[req]
+distinguished_name = dn
+[dn]
+[ca]
+default_ca = issuing
+[issuing]
+dir = ./issuing
+serial = $dir/serial
+database = $dir/index
+new_certs_dir = $dir
+certificate = $dir/issuing.crt
+private_key = $dir/issuing.key
+crlnumber = $dir/number
+crl_extensions = crl_ext
+default_crl_days = 1
+default_md = sha384
+policy = names
+unique_subject = no
+copy_extensions = none
+[names]
+commonName = supplied
+[portal]
+basicConstraints = critical,CA:false
+keyUsage = critical,digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:portal.g03.scp.lab,DNS:pki.g03.scp.lab
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+crlDistributionPoints = URI:http://pki.g03.scp.lab/crl/issuing.crl
+[gateway]
+basicConstraints = critical,CA:false
+keyUsage = critical,digitalSignature
+extendedKeyUsage = 1.3.6.1.5.5.7.3.17
+subjectAltName = $ENV::SCP_SAN
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+crlDistributionPoints = URI:http://pki.g03.scp.lab/crl/issuing.crl
+[staff]
+basicConstraints = critical,CA:false
+keyUsage = critical,digitalSignature
+extendedKeyUsage = clientAuth
+subjectAltName = $ENV::SCP_SAN
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+crlDistributionPoints = URI:http://pki.g03.scp.lab/crl/issuing.crl
+[crl_ext]
+authorityKeyIdentifier = keyid:always

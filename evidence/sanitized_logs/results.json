@@ -1,0 +1,152 @@
+[
+  {
+    "id": "T1",
+    "date": "2026-12-18T20:49:39+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Trust only the group certificate chain.",
+    "actual": "Two clean CAs. Eight original chains and the replacement validated. The independent chain failed with error 20.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T1.txt"
+  },
+  {
+    "id": "T2",
+    "date": "2026-12-18T20:49:44+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Check vectors, integrity and agreement.",
+    "actual": "RFC 4231 and RFC 8032 matched. Byte changes failed authentication. X25519 keys agreed.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T2.txt"
+  },
+  {
+    "id": "T3",
+    "date": "2026-12-18T20:49:45+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Display and log verified staff identity.",
+    "actual": "The branch received CN=staff01 over HTTPS. nginx logged the same identity.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T3.txt"
+  },
+  {
+    "id": "T4",
+    "date": "2026-12-18T20:49:46+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Deny missing or revoked staff credentials.",
+    "actual": "Both requests returned the same 403. The access log distinguished absent and revoked credentials.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T4.txt"
+  },
+  {
+    "id": "T5",
+    "date": "2026-12-18T20:49:46+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Reject a substituted portal identity.",
+    "actual": "An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.",
+    "status": "PARTIAL",
+    "note": "Genuine endpoint only. No DNS redirection or impersonation exercise.",
+    "evidence": "evidence/sanitized_logs/T5.txt"
+  },
+  {
+    "id": "T6",
+    "date": "2026-12-18T20:49:47+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Enforce modern TLS and verify the full TLS assessment.",
+    "actual": "TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.",
+    "status": "PARTIAL",
+    "note": "No downgrade attempts or testssl.sh report.",
+    "evidence": "evidence/sanitized_logs/T6.txt"
+  },
+  {
+    "id": "T7",
+    "date": "2026-12-18T20:49:48+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Only ESP and IKE on WAN. Hide the M1 marker.",
+    "actual": "54 IPv4 packets on both WAN outputs. 50 ESP and 4 IKE. No marker or readable HTTP.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T7.txt"
+  },
+  {
+    "id": "T8",
+    "date": "2026-12-18T20:50:02+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Reject an unauthorized gateway identity.",
+    "actual": "Both peer IDs and profiles matched. strongSwan refused a revoked gateway. Reissue restored access.",
+    "status": "PARTIAL",
+    "note": "Revocation is separate from the requested impersonation cases.",
+    "evidence": "evidence/sanitized_logs/T8.txt"
+  },
+  {
+    "id": "T9",
+    "date": "2026-12-18T20:50:20+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Prevent clear forwarding on tunnel loss.",
+    "actual": "HTTP timed out with charon stopped and the route present. 3 forwarded packets dropped. HTTPS recovered.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T9.txt"
+  },
+  {
+    "id": "T10",
+    "date": "2026-12-18T20:50:32+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Expose only IKE and ESP and isolate HQ.",
+    "actual": "Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.",
+    "status": "PARTIAL",
+    "note": "Policy and routing inspected without a port scan.",
+    "evidence": "evidence/sanitized_logs/T10.txt"
+  },
+  {
+    "id": "T11",
+    "date": "2026-12-18T20:50:34+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Authenticate valid staff and reject bad credentials.",
+    "actual": "The branch authenticated to both HQ services. Incorrect credentials returned Access denied.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/T11.txt"
+  },
+  {
+    "id": "T12a",
+    "date": "2026-12-18T20:50:35+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Weak protocol replay demonstration.",
+    "actual": "No weakened service supplied.",
+    "status": "NOT RUN",
+    "note": "No attack execution.",
+    "evidence": "evidence/sanitized_logs/T12a.txt"
+  },
+  {
+    "id": "T12b",
+    "date": "2026-12-18T20:50:35+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Refuse duplicate authentication.",
+    "actual": "Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.",
+    "status": "PARTIAL",
+    "note": "Local cache tests only. No captured authenticator used.",
+    "evidence": "evidence/sanitized_logs/T12b.txt"
+  },
+  {
+    "id": "T13",
+    "date": "2026-12-18T20:50:39+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Clean rebuild and secret scan.",
+    "actual": "Git scan clean. A fresh PKI and six rebuilt nodes reproduced all recorded statuses. See rebuild_review.txt.",
+    "status": "PARTIAL",
+    "note": "The complete attack matrix was not reproduced.",
+    "evidence": "evidence/sanitized_logs/T13.txt"
+  },
+  {
+    "id": "M4",
+    "date": "2026-12-18T20:50:53+00:00",
+    "tester": "G03 automated runner",
+    "expected": "Rotate portal and rekey IKE.",
+    "actual": "Portal certificate and IKE SA changed. HTTPS worked after each transition.",
+    "status": "PASS",
+    "note": "",
+    "evidence": "evidence/sanitized_logs/M4.txt"
+  }
+]

@@ -1,0 +1,152 @@
+2026-12-18T20:47:47+00:00
+$ docker exec scp-g03-m1-gw-hq-1 ip route get 172.16.3.20
+172.16.3.20 dev eth0 src 172.16.3.10 uid 0 
+    cache
+OK gw-hq WAN interface
+$ docker exec scp-g03-m1-gw-hq-1 timeout -s INT 10 tcpdump -Z root -Q out -i eth0 -s 0 -U -w /tmp/gw-hq.pcap ip
+$ docker exec scp-g03-m1-gw-branch-1 ip route get 172.16.3.10
+172.16.3.10 dev eth1 src 172.16.3.20 uid 0 
+    cache
+OK gw-branch WAN interface
+$ docker exec scp-g03-m1-gw-branch-1 timeout -s INT 10 tcpdump -Z root -Q out -i eth1 -s 0 -U -w /tmp/gw-branch.pcap ip
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -D - http://portal.g03.scp.lab/baseline.txt
+HTTP/1.1 308 Permanent Redirect
+Server: nginx
+Date: Fri, 18 Dec 2026 20:47:48 GMT
+Content-Type: text/html
+Content-Length: 164
+Connection: keep-alive
+Location: https://portal.g03.scp.lab/baseline.txt
+
+<html>
+<head><title>308 Permanent Redirect</title></head>
+<body>
+<center><h1>308 Permanent Redirect</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+OK M1 HTTP request redirected
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK marker delivered
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --rekey --ike campus
+rekey completed successfully
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK service after IKE rekey
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+26 packets captured
+78 packets received by filter
+0 packets dropped by kernel
+
+OK tcpdump terminated normally
+tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+27 packets captured
+77 packets received by filter
+0 packets dropped by kernel
+
+OK tcpdump terminated normally
+Copy branch output to HQ for chronological merge of both unfiltered IPv4 egress streams.
+$ docker exec scp-g03-m1-gw-hq-1 mergecap -F pcap -w /tmp/scp03-wan.pcap /tmp/gw-hq.pcap /tmp/gw-branch.pcap
+
+$ docker exec scp-g03-m1-gw-hq-1 tshark -n -r /tmp/scp03-wan.pcap -T fields -e frame.number -e ip.src -e ip.dst -e ip.proto -e udp.dstport
+Running as user "root" and group "root". This could be dangerous.
+1	172.16.3.20	172.16.3.10	50	
+2	172.16.3.10	172.16.3.20	50	
+3	172.16.3.20	172.16.3.10	50	
+4	172.16.3.20	172.16.3.10	50	
+5	172.16.3.10	172.16.3.20	50	
+6	172.16.3.10	172.16.3.20	50	
+7	172.16.3.20	172.16.3.10	50	
+8	172.16.3.20	172.16.3.10	50	
+9	172.16.3.10	172.16.3.20	50	
+10	172.16.3.20	172.16.3.10	50	
+11	172.16.3.20	172.16.3.10	50	
+12	172.16.3.10	172.16.3.20	50	
+13	172.16.3.20	172.16.3.10	50	
+14	172.16.3.20	172.16.3.10	50	
+15	172.16.3.10	172.16.3.20	50	
+16	172.16.3.10	172.16.3.20	50	
+17	172.16.3.10	172.16.3.20	50	
+18	172.16.3.20	172.16.3.10	50	
+19	172.16.3.20	172.16.3.10	50	
+20	172.16.3.20	172.16.3.10	50	
+21	172.16.3.20	172.16.3.10	50	
+22	172.16.3.10	172.16.3.20	50	
+23	172.16.3.10	172.16.3.20	50	
+24	172.16.3.10	172.16.3.20	50	
+25	172.16.3.10	172.16.3.20	50	
+26	172.16.3.20	172.16.3.10	50	
+27	172.16.3.10	172.16.3.20	50	
+28	172.16.3.20	172.16.3.10	50	
+29	172.16.3.10	172.16.3.20	50	
+30	172.16.3.20	172.16.3.10	17	500
+31	172.16.3.10	172.16.3.20	17	500
+32	172.16.3.20	172.16.3.10	17	500
+33	172.16.3.10	172.16.3.20	17	500
+34	172.16.3.20	172.16.3.10	50	
+35	172.16.3.10	172.16.3.20	50	
+36	172.16.3.20	172.16.3.10	50	
+37	172.16.3.20	172.16.3.10	50	
+38	172.16.3.10	172.16.3.20	50	
+39	172.16.3.10	172.16.3.20	50	
+40	172.16.3.10	172.16.3.20	50	
+41	172.16.3.20	172.16.3.10	50	
+42	172.16.3.20	172.16.3.10	50	
+43	172.16.3.20	172.16.3.10	50	
+44	172.16.3.20	172.16.3.10	50	
+45	172.16.3.10	172.16.3.20	50	
+46	172.16.3.10	172.16.3.20	50	
+47	172.16.3.10	172.16.3.20	50	
+48	172.16.3.20	172.16.3.10	50	
+49	172.16.3.10	172.16.3.20	50	
+50	172.16.3.10	172.16.3.20	50	
+51	172.16.3.20	172.16.3.10	50	
+52	172.16.3.20	172.16.3.10	50	
+53	172.16.3.10	172.16.3.20	50
+OK all captured IP packets restricted to ESP or IKE ports between pinned addresses
+OK ESP in both directions
+OK literal marker and HTTP check
+SHA256 b6e7d1ec0e060b6606d563f534eb9e6d0bab9710258d6f1988421ebef208580b
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #2, ESTABLISHED, IKEv2, de2925fa09b5d2ac_i* b748a540d998971f_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 10s ago, rekeying in 8243s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 76s ago, rekeying in 2349s, expires in 3524s
+    in  cd43ce8c,  28859 bytes,    97 packets,    11s ago
+    out c162e5dd,  14724 bytes,   117 packets,    11s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-gw-hq-1 ip xfrm policy
+src 10.3.1.0/24 dst 10.3.2.0/24 
+	dir out priority 375423 ptype main 
+	tmpl src 172.16.3.10 dst 172.16.3.20
+		proto esp spi 0xcd43ce8c reqid 1 mode tunnel
+src 10.3.2.0/24 dst 10.3.1.0/24 
+	dir fwd priority 375423 ptype main 
+	tmpl src 172.16.3.20 dst 172.16.3.10
+		proto esp reqid 1 mode tunnel
+src 10.3.2.0/24 dst 10.3.1.0/24 
+	dir in priority 375423 ptype main 
+	tmpl src 172.16.3.20 dst 172.16.3.10
+		proto esp reqid 1 mode tunnel
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	socket in priority 0 ptype main 
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	socket out priority 0 ptype main 
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	socket in priority 0 ptype main 
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	socket out priority 0 ptype main 
+src ::/0 dst ::/0 
+	socket in priority 0 ptype main 
+src ::/0 dst ::/0 
+	socket out priority 0 ptype main 
+src ::/0 dst ::/0 
+	socket in priority 0 ptype main 
+src ::/0 dst ::/0 
+	socket out priority 0 ptype main
+53 IPv4 packets on both WAN outputs. 49 ESP and 4 IKE. No marker or readable HTTP.

@@ -5,3 +5,8 @@ Dockerfile text eol=lf
 *.md text eol=lf
 *.pdf binary
 *.pcap binary
+*.crl binary
+*.xlsx binary
+*.pptx binary
+*.cnf text eol=lf
+*.conf text eol=lf

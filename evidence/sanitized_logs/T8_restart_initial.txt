@@ -1,0 +1,224 @@
+2026-12-18T20:43:14+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 tests/trust_checks.py staff01
+OK staff01 is a signing leaf
+OK Staff profile has only email SAN and clientAuth
+$ docker exec scp-g03-m1-gw-hq-1 python3 tests/trust_checks.py gw-hq
+OK gw-hq is a signing leaf
+OK gw-hq has exact DNS and IP SANs and IKE EKU
+$ docker exec scp-g03-m1-gw-hq-1 swanctl --list-conns
+campus: IKEv2, no reauthentication, rekeying every 10800s, dpd delay 30s
+  local:  172.16.3.10
+  remote: 172.16.3.20
+  local public key authentication:
+    id: gw-hq.g03.scp.lab
+    certs: CN=gw-hq.g03.scp.lab
+  remote public key authentication:
+    id: gw-branch.g03.scp.lab
+    cacerts: CN=AABU SCP Root CA g03
+  lan: TUNNEL, rekeying every 2700s, dpd action is none
+    local:  10.3.1.0/24
+    remote: 10.3.2.0/24
+OK gw-hq pins the opposite FQDN and G03 root
+$ docker exec scp-g03-m1-gw-hq-1 cat /etc/swanctl/swanctl.conf
+connections {
+  campus {
+    version = 2
+    local_addrs = 172.16.3.10
+    remote_addrs = 172.16.3.20
+    proposals = aes256gcm16-prfsha384-ecp384
+    rekey_time = 3h
+    over_time = 1h
+    dpd_delay = 30s
+    keyingtries = 0
+    mobike = no
+    send_cert = always
+    local {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      certs = gw-hq.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+    children {
+      lan {
+        local_ts = 10.3.1.0/24
+        remote_ts = 10.3.2.0/24
+        esp_proposals = aes256gcm16-ecp384
+        mode = tunnel
+        rekey_time = 45m
+        life_time = 60m
+        start_action = none
+        dpd_action = clear
+        close_action = none
+      }
+    }
+  }
+}
+OK strict revocation
+$ docker exec scp-g03-m1-gw-branch-1 python3 tests/trust_checks.py gw-branch
+OK gw-branch is a signing leaf
+OK gw-branch has exact DNS and IP SANs and IKE EKU
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-conns
+campus: IKEv2, no reauthentication, rekeying every 10800s, dpd delay 30s
+  local:  172.16.3.20
+  remote: 172.16.3.10
+  local public key authentication:
+    id: gw-branch.g03.scp.lab
+    certs: CN=gw-branch.g03.scp.lab
+  remote public key authentication:
+    id: gw-hq.g03.scp.lab
+    cacerts: CN=AABU SCP Root CA g03
+  lan: TUNNEL, rekeying every 2700s, dpd action is start
+    local:  10.3.2.0/24
+    remote: 10.3.1.0/24
+OK gw-branch pins the opposite FQDN and G03 root
+$ docker exec scp-g03-m1-gw-branch-1 cat /etc/swanctl/swanctl.conf
+connections {
+  campus {
+    version = 2
+    local_addrs = 172.16.3.20
+    remote_addrs = 172.16.3.10
+    proposals = aes256gcm16-prfsha384-ecp384
+    rekey_time = 3h
+    over_time = 1h
+    dpd_delay = 30s
+    keyingtries = 0
+    mobike = no
+    send_cert = always
+    local {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      certs = gw-branch.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+    children {
+      lan {
+        local_ts = 10.3.2.0/24
+        remote_ts = 10.3.1.0/24
+        esp_proposals = aes256gcm16-ecp384
+        mode = tunnel
+        rekey_time = 45m
+        life_time = 60m
+        start_action = start
+        dpd_action = restart
+        close_action = none
+      }
+    }
+  }
+}
+OK strict revocation
+$ docker exec scp-g03-m1-gw-hq-1 swanctl --list-certs --type x509crl
+List of X.509 CRLs
+
+  issuer:   "CN=AABU SCP Issuing CA g03"
+  update:    this on Dec 18 20:40:05 2026, ok
+             next on Dec 19 20:40:05 2026, ok (expires in 23 hours)
+  serial:    10:09
+  authKeyId: af:4d:5b:b3:88:cb:5b:2b:d6:75:63:77:c4:9f:95:5c:68:a2:2f:ef
+  5 revoked certificates:
+    04:9a:dc:35:42:58:e3:61:3f:c6:f2:2d:c4:a5:40:98:8e:29:54:58: Dec 18 20:23:01 2026, unspecified
+    15:45:50:63:48:f2:bf:bc:78:03:7f:5f:ed:66:e7:94:a7:ba:f9:ed: Dec 18 20:25:05 2026, unspecified
+    24:9c:d0:15:9b:90:6b:18:bf:04:fc:cc:6c:c5:f5:c1:a8:d7:86:f1: Dec 18 20:25:54 2026, superseded
+    25:50:7d:dc:35:75:9d:30:85:66:bb:77:9b:ed:37:8d:40:95:a3:f1: Dec 18 20:24:23 2026, superseded
+    35:37:01:d7:e7:13:9d:cc:3d:fc:72:74:e7:ac:69:e9:16:0f:ad:0b: Dec 18 20:23:32 2026, unspecified
+
+  issuer:   "CN=AABU SCP Root CA g03"
+  update:    this on Dec 18 20:40:05 2026, ok
+             next on Jan 17 20:40:05 2027, ok (expires in 29 days)
+  serial:    10:05
+  authKeyId: d4:cd:4e:0e:8b:2a:73:25:c0:e0:2c:a7:dd:4c:da:1b:bb:0a:32:1a
+  0 revoked certificates
+$ python3 tools/lab.py revoke-gateway
+Container scp-g03-m1-web-hq-1  Restarting
+ Container scp-g03-m1-gw-branch-1  Restarting
+ Container scp-g03-m1-gw-hq-1  Restarting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+$ docker exec scp-g03-m1-gw-hq-1 tail -55 /run/charon.log
+09[ENC] generating IKE_AUTH response 1 [ EF(2/2) ]
+09[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (1252 bytes)
+09[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (194 bytes)
+06[IKE] sending DPD request
+06[ENC] generating INFORMATIONAL request 0 [ ]
+06[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+05[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+05[ENC] parsed INFORMATIONAL response 0 [ ]
+07[IKE] sending DPD request
+07[ENC] generating INFORMATIONAL request 1 [ ]
+07[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+08[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+08[ENC] parsed INFORMATIONAL response 1 [ ]
+12[IKE] sending DPD request
+12[ENC] generating INFORMATIONAL request 2 [ ]
+12[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+14[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+14[ENC] parsed INFORMATIONAL response 2 [ ]
+15[IKE] sending DPD request
+15[ENC] generating INFORMATIONAL request 3 [ ]
+15[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+06[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+06[ENC] parsed INFORMATIONAL response 3 [ ]
+11[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (245 bytes)
+11[ENC] parsed CREATE_CHILD_SA request 2 [ SA No KE ]
+11[IKE] 172.16.3.20 is initiating an IKE_SA
+11[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384
+11[IKE] scheduling rekeying in 10685s
+11[IKE] maximum IKE_SA lifetime 14285s
+11[IKE] IKE_SA campus[2] rekeyed between 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+11[ENC] generating CREATE_CHILD_SA response 2 [ SA No KE ]
+11[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (245 bytes)
+09[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (65 bytes)
+09[ENC] parsed INFORMATIONAL request 3 [ D ]
+09[IKE] received DELETE for IKE_SA campus[1]
+09[IKE] deleting IKE_SA campus[1] between 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+09[IKE] IKE_SA deleted
+09[ENC] generating INFORMATIONAL response 3 [ ]
+09[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+00[DMN] Starting IKE charon daemon (strongSwan 5.9.13, Linux 6.18.58.1-microsoft-standard-WSL2, x86_64)
+00[CFG] PKCS11 module '<name>' lacks library path
+00[PTS] TPM 2.0 - could not load "libtss2-tcti-tabrmd.so.0"
+00[LIB] plugin 'tpm': failed to load - tpm_plugin_create returned NULL
+00[LIB] providers loaded by OpenSSL: legacy default
+00[CFG] install DNS servers in '/etc/resolv.conf'
+00[DMN] xauth-pam plugin requires CAP_AUDIT_WRITE capability
+00[LIB] plugin 'xauth-pam': failed to load - xauth_pam_plugin_create returned NULL
+00[KNL] received netlink error: Unknown device type (95)
+00[KNL] failed to create XFRM interface 'xfrmi-test-1066'
+00[NET] using forecast interface eth0
+00[CFG] joining forecast multicast groups: 224.0.0.1,224.0.0.22,224.0.0.251,224.0.0.252,239.255.255.250
+00[CFG] loaded 0 RADIUS server configurations
+00[CFG] HA config misses local/remote address
+00[LIB] loaded plugins: charon test-vectors ldap pkcs11 aesni aes rc2 sha2 sha1 md5 mgf1 rdrand random nonce x509 revocation constraints pubkey pkcs1 pkcs7 pkcs12 pgp dnskey sshkey pem openssl gcrypt pkcs8 af-alg fips-prf gmp curve25519 agent chapoly xcbc cmac hmac kdf ctr ccm gcm ntru drbg curl attr kernel-netlink resolve socket-default connmark forecast farp vici updown eap-identity eap-aka eap-md5 eap-gtc eap-dynamic eap-radius eap-tls eap-ttls eap-peap eap-tnc xauth-eap tnc-tnccs dhcp lookip error-notify certexpire led addrblock unity counters
+00[DMN] charon already running ('/var/run/charon.pid' exists)
+$ python3 tools/lab.py replace-gateway
+Container scp-g03-m1-gw-branch-1  Restarting
+ Container scp-g03-m1-web-hq-1  Restarting
+ Container scp-g03-m1-gw-hq-1  Restarting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, 0a82f764c0be3ce1_i* d4b81fb172f3d61d_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 1s ago, rekeying in 7745s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 1s ago, rekeying in 1838s, expires in 3599s
+    in  cbf9dce6,      0 bytes,     0 packets
+    out c50918a0,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+revoked gateway refused

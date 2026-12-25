@@ -1,0 +1,47 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            23:bf:9a:f6:cc:fe:b0:0c:78:38:62:c6:ef:1d:38:8f:56:f7:97:65
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Issuing CA g03
+        Validity
+            Not Before: Dec 18 20:17:12 2026 GMT
+            Not After : Dec 18 20:17:12 2027 GMT
+        Subject: CN=staff01
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:4e:18:8b:36:04:10:5e:ac:14:61:f8:da:9d:bc:
+                    91:9d:5e:87:d8:f7:65:f5:c5:fc:13:56:73:39:9a:
+                    72:cf:f5:a6:ad:8a:c6:98:a6:01:36:f7:49:07:0a:
+                    f5:a1:45:d9:94:11:fe:0d:17:6e:05:c8:7a:00:e5:
+                    bd:9d:09:2b:48
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication
+            X509v3 Subject Alternative Name: 
+                email:staff01@g03.scp.lab
+            X509v3 Subject Key Identifier: 
+                AF:AE:79:E7:86:C3:37:81:DF:17:A0:00:39:F7:A0:35:7C:D9:EB:A4
+            X509v3 Authority Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://pki.g03.scp.lab/crl/issuing.crl
+
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:65:02:31:00:80:35:fd:31:f6:f0:75:65:32:0c:1e:f9:2c:
+        d1:50:38:38:3e:f1:a9:cf:6a:d2:21:9a:ea:75:2b:f2:ec:7c:
+        fa:97:50:97:0c:22:34:ff:d7:41:f0:46:c3:0a:1f:1a:35:02:
+        30:1b:d9:20:4b:49:34:b2:d1:d1:b7:7f:12:66:1d:0e:2d:7b:
+        39:12:40:0e:59:b9:5f:f9:d7:8f:9f:14:b8:d2:c3:01:43:90:
+        bd:c6:0a:6a:49:8c:3e:2a:b8:d9:6a:71:3e

@@ -1,0 +1,21 @@
+2026-12-18T20:47:42+00:00
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, 021ad4fadb1c8f80_i* af32a91e22416722_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 59s ago, rekeying in 8918s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 59s ago, rekeying in 2366s, expires in 3541s
+    in  cd43ce8c,      0 bytes,     0 packets
+    out c162e5dd,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt --cert /run/identity/staff01.crt --key /run/identity/staff01.key https://portal.g03.scp.lab/staff/
+Campus staff
+Verified identity: CN=staff01
+OK displayed identity
+$ docker exec scp-g03-m1-web-hq-1 tail -3 /run/site/logs/access.log
+2026-12-18T20:47:43+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+OK logged identity
+The branch received CN=staff01 over HTTPS. nginx logged the same identity.

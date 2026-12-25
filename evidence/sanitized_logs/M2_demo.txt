@@ -1,0 +1,158 @@
+G03 M2 | Automated run | python3 tmp/m2_record.py
+Functions in tests/acceptance.py: certificates, crypto, trust, staff, denied.
+=== PKI ===
+2026-12-19T07:40:02+00:00
+$ docker run --rm --network none -v './pki:/work/pki:ro' -v './tests:/work/tests:ro' -v './tls:/work/tls:ro' --entrypoint python3 scp-g03-lab:ubuntu24.04-m1 tests/portal.py
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+nginx version: nginx/1.24.0 (Ubuntu)
+root/root.crt: OK
+issuing/issuing.crt: OK
+portal.crt: OK
+gw-hq.crt: OK
+gw-branch.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+portal.crt: OK
+OK independent CA chain refused
+nginx: the configuration file <temp>/site/portal.conf syntax is ok
+nginx: configuration file <temp>/site/portal.conf test is successful
+CN = AABU SCP Issuing CA g03
+error 20 at 1 depth lookup: unable to get local issuer certificate
+error <second-build>/portal.crt: verification failed
+gw-hq.crt: OK
+gw-branch.crt: OK
+OK public HTTPS and HSTS
+OK TLSv1_2
+OK TLSv1_3
+OK canonical redirect
+OK staff03 before revocation
+2026/12/19 07:40:08 [notice] 166#166: signal process started
+OK T3 verified staff01
+OK T3 verified staff02
+OK T4 /staff None generic 403
+OK T4 /staff staff03 generic 403
+OK T4 /staff/ None generic 403
+OK T4 /staff/ staff03 generic 403
+OK T4 /staff/reports None generic 403
+OK T4 /staff/reports staff03 generic 403
+OK T4 /%73taff/ None generic 403
+OK T4 /%73taff/ staff03 generic 403
+OK root CRL bytes
+OK issuing CRL bytes
+OK OpenSSL revocation error 23
+2026/12/19 07:40:09 [notice] 203#203: signal process started
+CN = staff03
+error 23 at 0 depth lookup: certificate revoked
+error staff03.crt: verification failed
+portal-next.crt: OK
+Portal serial 1FCFF946DEAF76BDD26B8FD1E08F320B48E2CA8B => 1FCFF946DEAF76BDD26B8FD1E08F320B48E2CA8B successful requests during reload 12
+OK post-rotation staff access
+OK nginx log subject="CN=staff01"
+OK nginx log verify="NONE"
+OK nginx log certificate revoked
+2026/12/19 07:40:09 [notice] 205#205: signal process started
+2026-12-19T07:40:06+00:00 308 "/staff/" - - verify="-" subject="-"
+2026-12-19T07:40:06+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-19T07:40:08+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-19T07:40:08+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+2026-12-19T07:40:08+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff02"
+2026-12-19T07:40:08+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:40:08+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-19T07:40:08+00:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:40:08+00:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-19T07:40:08+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:40:08+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-19T07:40:09+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+OK two builds
+Two clean CAs. Eight original chains and the replacement validated. The independent chain failed with error 20.
+
+=== CRYPTO ===
+2026-12-19T07:40:09+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 -m unittest discover -s crypto/tests -v
+test_aead_all_bytes_and_context (test_crypto.CryptoTests.test_aead_all_bytes_and_context) ... ok
+test_rfc4231_case1 (test_crypto.CryptoTests.test_rfc4231_case1) ... ok
+test_rfc8032_section_7_1 (test_crypto.CryptoTests.test_rfc8032_section_7_1) ... ok
+test_x25519 (test_crypto.CryptoTests.test_x25519) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+OK four crypto tests
+RFC 4231 and RFC 8032 matched. Byte changes failed authentication. X25519 keys agreed.
+
+=== TRUST ===
+2026-12-19T07:40:10+00:00
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, ac7fdfb7fe4c04fb_i* 3e6754f8efd12818_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 459s ago, rekeying in 9258s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 459s ago, rekeying in 1475s, expires in 3141s
+    in  c2ffbeea,  51850 bytes,   170 packets,   393s ago
+    out c72b45b2,  28324 bytes,   204 packets,   392s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-client-br-1 python3 tests/trust_checks.py tls
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK Empty client trust store refused the genuine portal, error 20
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK TLSv1.2 ECDHE-ECDSA-AES256-GCM-SHA384 with signed CRLs and only the G03 root
+OK Exact portal and CRL SANs
+Portal serial 49EBA10EFBF3A5ABEC6B84DE3171BF3CFA941693
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK TLSv1.3 TLS_AES_256_GCM_SHA384 with signed CRLs and only the G03 root
+OK Exact portal and CRL SANs
+Portal serial 49EBA10EFBF3A5ABEC6B84DE3171BF3CFA941693
+An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.
+
+=== STAFF ===
+2026-12-19T07:40:11+00:00
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, ac7fdfb7fe4c04fb_i* 3e6754f8efd12818_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 460s ago, rekeying in 9257s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 460s ago, rekeying in 1474s, expires in 3140s
+    in  c2ffbeea,  57448 bytes,   185 packets,     1s ago
+    out c72b45b2,  30738 bytes,   227 packets,     1s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt --cert /run/identity/staff01.crt --key /run/identity/staff01.key https://portal.g03.scp.lab/staff/
+Campus staff
+Verified identity: CN=staff01
+OK displayed identity
+$ docker exec scp-g03-m1-web-hq-1 tail -3 /run/site/logs/access.log
+2026-12-19T07:33:38+00:00 200 "/index.html" TLSv1.2 ECDHE-ECDSA-AES256-GCM-SHA384 verify="NONE" subject="-"
+2026-12-19T07:33:38+00:00 200 "/index.html" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:40:12+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+OK logged identity
+The branch received CN=staff01 over HTTPS. nginx logged the same identity.
+
+=== DENY ===
+2026-12-19T07:40:12+00:00
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -w '%{http_code}' https://portal.g03.scp.lab/staff/
+Access denied
+403
+OK generic HTTP 403
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt --cert /run/identity/staff03.crt --key /run/identity/staff03.key -w '%{http_code}' https://portal.g03.scp.lab/staff/
+Access denied
+403
+OK generic HTTP 403
+$ docker exec scp-g03-m1-web-hq-1 tail -2 /run/site/logs/access.log
+2026-12-19T07:40:12+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:40:13+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+OK distinct internal reasons
+Both requests returned the same 403. The access log distinguished absent and revoked credentials.
+

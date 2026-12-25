@@ -1,0 +1,72 @@
+G03 automated readiness check on the restored local demo
+bash tools/start_engine.sh and bash tools/demo.sh completed on SCP-G03-Lab. Subsequent checks follow.
+python3 tests/live_demo.py
+SCP_DEMO=1 python3 tests/runtime_review.py
+From tests/ run python3 -c "import acceptance as a; print(a.trust(), a.tls(), a.policy(), a.cache())"
+This additional live check leaves the dated acceptance matrix unchanged.
+
+Sat Dec 19 07:33:24 UTC 2026
+G03 | Live lab | 2026-12-19T07:33:24+00:00
+campus: #1, ESTABLISHED, IKEv2, ac7fdfb7fe4c04fb_i* 3e6754f8efd12818_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 54s ago, rekeying in 9663s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 54s ago, rekeying in 1880s, expires in 3546s
+    in  c2ffbeea,  26109 bytes,    88 packets,    35s ago
+    out c72b45b2,  14335 bytes,   103 packets,    34s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+
+M2 | Live staff certificate and signed CRLs
+/run/identity/staff01.crt: OK
+
+T2 | Cryptographic library checks
+test_aead_all_bytes_and_context (test_crypto.CryptoTests.test_aead_all_bytes_and_context) ... ok
+test_rfc4231_case1 (test_crypto.CryptoTests.test_rfc4231_case1) ... ok
+test_rfc8032_section_7_1 (test_crypto.CryptoTests.test_rfc8032_section_7_1) ... ok
+test_x25519 (test_crypto.CryptoTests.test_x25519) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+RFC 4231 and RFC 8032 matched. Byte changes failed authentication. X25519 keys agreed.
+
+T3 | Staff identity
+campus: #1, ESTABLISHED, IKEv2, ac7fdfb7fe4c04fb_i* 3e6754f8efd12818_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 55s ago, rekeying in 9662s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 55s ago, rekeying in 1879s, expires in 3545s
+    in  c2ffbeea,  26109 bytes,    88 packets,    36s ago
+    out c72b45b2,  14335 bytes,   103 packets,    35s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+Campus staff
+Verified identity: CN=staff01
+2026-12-19T07:32:50+00:00 200 "/index.html" TLSv1.2 ECDHE-ECDSA-AES256-GCM-SHA384 verify="NONE" subject="-"
+2026-12-19T07:32:51+00:00 200 "/index.html" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:33:27+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+The branch received CN=staff01 over HTTPS. nginx logged the same identity.
+
+T4 | Missing and revoked certificates (expect two HTTP 403 responses)
+Access denied
+403
+Access denied
+403
+2026-12-19T07:33:28+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-19T07:33:28+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+Both requests returned the same 403. The access log distinguished absent and revoked credentials.
+
+T11 | Ticket exchange
+Welcome staff01
+Live demonstration completed. See the workbook for full coverage and gaps.
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.
+TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.
+Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.
+Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.

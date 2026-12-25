@@ -1,0 +1,47 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            6f:77:b6:65:68:17:b0:e5:37:da:70:7e:1e:0f:2f:46:f5:17:9d:ee
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Issuing CA g03
+        Validity
+            Not Before: Dec 18 20:17:24 2026 GMT
+            Not After : Dec 18 20:17:24 2027 GMT
+        Subject: CN=portal.g03.scp.lab
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:48:0c:02:cc:6a:82:a9:7f:bc:f4:e6:fb:11:19:
+                    8d:ac:1b:f6:87:38:35:4e:a2:1f:b8:35:14:f7:12:
+                    97:2a:bc:d3:69:72:27:99:33:f2:1e:0f:66:2a:5b:
+                    26:cd:87:f2:7c:1b:da:35:7f:5b:79:88:47:e7:b4:
+                    3e:30:c3:84:86
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                TLS Web Server Authentication
+            X509v3 Subject Alternative Name: 
+                DNS:portal.g03.scp.lab, DNS:pki.g03.scp.lab
+            X509v3 Subject Key Identifier: 
+                70:4F:2C:E9:75:23:3D:9C:08:EB:7D:87:98:75:FC:94:FF:44:80:20
+            X509v3 Authority Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://pki.g03.scp.lab/crl/issuing.crl
+
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:64:02:30:07:67:8f:6d:2e:0a:32:e6:36:5c:89:2a:8d:56:
+        14:c9:3d:c5:18:72:c6:20:e6:af:fa:56:f8:4e:de:17:40:83:
+        49:3f:0e:da:fd:cf:83:43:fa:92:f3:83:28:cb:0e:c3:02:30:
+        04:01:26:76:4d:37:78:fa:53:b2:35:fd:c6:c8:38:18:c9:f0:
+        4a:92:0a:4f:b1:93:b0:f2:13:8d:35:8f:04:75:8d:85:4a:10:
+        42:53:ac:d8:ef:4e:d0:bf:7b:0c:5f:70

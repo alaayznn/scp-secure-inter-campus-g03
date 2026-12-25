@@ -1,0 +1,28 @@
+2026-12-18T20:47:45+00:00
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, 021ad4fadb1c8f80_i* af32a91e22416722_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 62s ago, rekeying in 8915s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 62s ago, rekeying in 2363s, expires in 3538s
+    in  cd43ce8c,   7950 bytes,    29 packets,     1s ago
+    out c162e5dd,   5243 bytes,    29 packets,     1s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-client-br-1 python3 tests/trust_checks.py tls
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK Empty client trust store refused the genuine portal, error 20
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK TLSv1.2 ECDHE-ECDSA-AES256-GCM-SHA384 with signed CRLs and only the G03 root
+OK Exact portal and CRL SANs
+Portal serial 31F1C95DF5EDB48C9F2D0EFDED1EE3124F816D82
+OK Server certificate and hostname verification required
+OK Expected HQ endpoint
+OK TLSv1.3 TLS_AES_256_GCM_SHA384 with signed CRLs and only the G03 root
+OK Exact portal and CRL SANs
+Portal serial 31F1C95DF5EDB48C9F2D0EFDED1EE3124F816D82
+An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.

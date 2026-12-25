@@ -1,0 +1,47 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            0d:b0:3b:81:cd:0c:73:9a:34:7c:5c:f5:a9:1c:b0:c5:d9:d8:5f:28
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Issuing CA g03
+        Validity
+            Not Before: Dec 18 20:17:11 2026 GMT
+            Not After : Dec 18 20:17:11 2027 GMT
+        Subject: CN=gw-branch.g03.scp.lab
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                pub:
+                    04:3c:ce:a3:bf:8e:8a:f0:c8:55:93:d9:1b:6f:27:
+                    2f:f2:86:f9:80:fb:9f:46:19:e9:55:f9:39:88:3d:
+                    9c:2c:e5:16:65:ed:57:22:b5:45:6f:8b:62:77:ff:
+                    59:d9:ee:22:6e:cc:be:c6:93:c8:76:92:da:89:f6:
+                    32:0b:d7:f3:a4
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                ipsec Internet Key Exchange
+            X509v3 Subject Alternative Name: 
+                DNS:gw-branch.g03.scp.lab, IP Address:172.16.3.20
+            X509v3 Subject Key Identifier: 
+                CA:F3:C3:59:BC:F7:65:71:AD:4F:36:DC:C6:C5:C5:CA:F4:FD:C3:FB
+            X509v3 Authority Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://pki.g03.scp.lab/crl/issuing.crl
+
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:64:02:30:21:ed:21:40:1a:55:e9:d5:44:9f:8d:63:05:9b:
+        d9:d7:83:10:91:3d:0e:7a:4d:97:59:63:54:8c:b7:dc:b3:45:
+        d3:11:bf:78:c1:a5:ef:a7:01:84:11:c9:b9:82:4a:57:02:30:
+        37:d1:40:2e:62:57:12:a3:54:a6:40:32:78:9d:3b:b9:3e:fb:
+        39:52:2d:e9:7b:32:8e:bf:fc:f8:d3:3d:f9:1e:ce:07:ed:d7:
+        83:74:8e:db:35:bf:98:dc:de:f7:10:02

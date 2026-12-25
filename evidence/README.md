@@ -1,9 +1,21 @@
-# Evidence status
+# Evidence guide
 
-The M1 lab was built and run. `pcaps/M1_baseline_wan.pcap` is a genuine 10-packet gw-hq WAN capture with readable HTTP. `M1_baseline_review.md` in sanitized_logs records frame 4 GET and frame 6 HTTP 200/body, commands, filter, interface, date and SHA-256. No teammate review or independent member test is claimed; execution was scripted at the request of 2350906014. `.gitkeep` files preserve directories only and are not evidence.
+M1 records the original six-node clear HTTP observation. M3 records a separate deployment. The original lab and its evidence are retained. The final overlay uses new certificates on each clean installation.
 
-`sanitized_logs/M1_static_review.json` records static/Compose checks and PDF review only. `M1_runtime_checks.json` separately records real container/routing/isolation/capture analysis (44 checks in the latest revalidation). `M1_host_l2_rules.json` records the scoped host rules applied to permit lab routing. `M1_environment_setup.json` records installation and post-restart state; `M1_repository_access.json` records verified Public anonymous reading and the unapproved visibility exception. `M1_secret_scan.json` is a heuristic file/history scan; manual review remains necessary before tags.
+The unified JSON index points to dated command traces. M3_SecurityTests.xlsx and test_log.xlsx are snapshots of that index. T1 creates a disposable PKI for two clean builds. The retained public certificate profiles come from the separate Windows loopback exercise documented in M2_local.txt. The live tunnel uses independent Linux volumes. Serial numbers differ by design. CRLs are time-bound evidence. Do not deploy archived CRLs.
 
-Keep the actual capture immutable unless replacing it is deliberately authorized and the original is archived. The runner refuses overwriting it. The retained stream contains synthetic marker/HTTP metadata only, with no real credential. An independent review entry must use the actual member name/ID and date, findings and disposition; none has been invented.
+PASS covers the described check. PARTIAL and NOT RUN leave assignment items open. FAIL means a checked expectation failed. No credential files or TLS traffic keys belong here.
 
-Future unified test log must retain section 10 fields: ID, date, tester, steps, expected, actual, PASS/FAIL, command/capture output, fix note. `test_log.xlsx` and later-stage evidence are not generated empty to suggest completion.
+The [rebuild comparison](sanitized_logs/rebuild_review.txt) ties the [original run](sanitized_logs/reference/results.json) to the [clean run](sanitized_logs/results.json). In the original run snapshot, resolve each evidence path by taking its file name under `sanitized_logs/reference/`. Each T7 log contains the SHA-256 of its own capture. The clean run uses the main pcaps folder. The older rebuild.txt is the preceding installation record.
+
+The [initial T8 diagnostic](sanitized_logs/T8_restart_initial.txt) showed a stale charon PID file during a container restart. The gateway now checks for a running daemon before clearing its old PID file and starts with a fresh log. T8 waits for both the revocation reason and AUTH_FAILED and verifies recovery. The original failed attempt is retained for diagnosis.
+
+The first clean startup also exposed a readiness race. Container health can precede installation of the child SA. Compose now starts the branch after HQ is healthy. The runtime check waits separately for the installed tunnel and both traffic selectors. The review uses the shipped Linux image, independent credentials and new bridges on the same host.
+
+Run `python3 tools/verify_snapshot.py` with cryptography 42 or newer to check the dated public certificate profiles, signed CRLs, both capture digests, evidence records and report copies offline. This verifies the retained snapshot and reports its open items. It makes no assertion about current CRL freshness.
+
+[Runtime review](sanitized_logs/runtime_review.json) records the six roles, internal networks, key file permissions and tunnel status. Forwarding is enabled inside the two gateways only. Run `python3 tests/runtime_review.py` on the active lab to repeat it. [CLI checks](sanitized_logs/crypto_cli.txt) cover binary data, key agreement and authenticated decryption failures.
+
+## M2 demonstration
+
+[M2_Demo.mp4](../docs/M2/M2_Demo.mp4) presents selected lines of [the 19 December run](sanitized_logs/M2_demo.txt) at a slower reading pace. It is a silent rendering of the logged checks. The isolated PKI test and live campus test use different keys. Times shown are the UTC start of each check. The recording helper was moved from tmp to tools. On a healthy lab use `python3 tools/m2_record.py` to run the same functions and save M2_demo_repeat.txt without overwriting the original.

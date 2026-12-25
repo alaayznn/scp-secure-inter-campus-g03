@@ -6,7 +6,7 @@ This project protects a two-campus university network across an untrusted WAN. M
 
 Authority: assignment v1.0, pp. 1-11. Section 9 (p. 7) defines M1; sections 7-8 (pp. 5-7) define cumulative FR/SR; section 12 (p. 10) defines the final repository structure. Mandatory requirements below come from that assignment; numerical design choices are identified as proposals, not extra grading rules.
 
-The instructor Starter Kit was not supplied, according to the user. lab/ is an independently authored reconstruction, not instructor material. The specification prohibits lab/ changes without written approval; equivalence/acceptance of this replacement has NOT been approved. This discrepancy must be resolved before submission. Two members are used with instructor approval reported by the user. The original M1 deadline is 06 November 2026; no extension is assumed.
+The instructor Starter Kit was not supplied, according to the user. lab/ is an independently authored reconstruction, not instructor material. The specification prohibits lab/ changes without written approval; equivalence/acceptance of this replacement has NOT been approved. This discrepancy must be resolved before submission. The updated group has three members. The original M1 deadline is 06 November 2026; no extension is assumed.
 
 ## Functional requirements and traceability
 Implementation and acceptance evidence in this table are future work unless explicitly marked M1. R=Requirements; T=Topology; P=PKI; D=Protocol; S=STRIDE; W=TeamPlan, all in docs/M1/.

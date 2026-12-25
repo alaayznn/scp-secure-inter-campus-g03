@@ -1,0 +1,8 @@
+2026-12-18T20:50:34+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 -m auth_protocols.client
+Welcome staff01
+OK valid principal
+$ docker exec scp-g03-m1-client-br-1 python3 -m auth_protocols.client --negative
+Access denied
+OK generic error
+The branch authenticated to both HQ services. Incorrect credentials returned Access denied.

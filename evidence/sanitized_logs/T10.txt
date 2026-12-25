@@ -1,0 +1,47 @@
+2026-12-18T20:50:32+00:00
+$ docker exec scp-g03-m1-gw-hq-1 ip -o -4 addr show
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.16.3.10/24 brd 172.16.3.255 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.3.1.1/24 brd 10.3.1.255 scope global eth1\       valid_lft forever preferred_lft forever
+$ docker exec scp-g03-m1-gw-hq-1 iptables -S
+-P INPUT DROP
+-P FORWARD DROP
+-P OUTPUT DROP
+-A INPUT -i lo -j ACCEPT
+-A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth0 -p esp -j ACCEPT
+-A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth1 -o eth0 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
+-A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth0 -o eth1 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
+-A OUTPUT -d 127.0.0.11/32 -j DROP
+-A OUTPUT -o lo -j ACCEPT
+-A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth0 -p esp -j ACCEPT
+OK exact ordered filter rules on gw-hq
+$ docker exec scp-g03-m1-gw-hq-1 cat /proc/sys/net/ipv6/conf/all/disable_ipv6
+1
+OK IPv6 disabled on gw-hq
+$ docker exec scp-g03-m1-gw-branch-1 ip -o -4 addr show
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.3.2.1/24 brd 10.3.2.255 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 172.16.3.20/24 brd 172.16.3.255 scope global eth1\       valid_lft forever preferred_lft forever
+$ docker exec scp-g03-m1-gw-branch-1 iptables -S
+-P INPUT DROP
+-P FORWARD DROP
+-P OUTPUT DROP
+-A INPUT -i lo -j ACCEPT
+-A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth1 -p esp -j ACCEPT
+-A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth0 -o eth1 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
+-A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth1 -o eth0 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
+-A OUTPUT -d 127.0.0.11/32 -j DROP
+-A OUTPUT -o lo -j ACCEPT
+-A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth1 -p esp -j ACCEPT
+OK exact ordered filter rules on gw-branch
+$ docker exec scp-g03-m1-gw-branch-1 cat /proc/sys/net/ipv6/conf/all/disable_ipv6
+1
+OK IPv6 disabled on gw-branch
+$ docker exec scp-g03-m1-attacker-1 ip -j -4 route
+[{"dst":"10.3.2.0/24","gateway":"172.16.3.20","dev":"eth0","flags":[]},{"dst":"172.16.3.0/24","dev":"eth0","protocol":"kernel","scope":"link","prefsrc":"172.16.3.66","flags":[]}]
+OK only WAN and branch routes
+Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.

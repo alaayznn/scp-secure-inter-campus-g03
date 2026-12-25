@@ -1,0 +1,32 @@
+2026-12-18T20:48:27+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 -m unittest discover -s tests -p test_auth.py -v
+test_cache_atomic_and_durable (test_auth.Authentication.test_cache_atomic_and_durable) ... Duplicate refused
+Duplicate refused
+Duplicate refused
+Duplicate refused
+Duplicate refused
+ok
+test_cache_expiry_is_inclusive (test_auth.Authentication.test_cache_expiry_is_inclusive) ... Duplicate refused
+Duplicate refused
+ok
+test_cache_survives_reopening_in_separate_process (test_auth.Authentication.test_cache_survives_reopening_in_separate_process) ... ok
+test_clock_edges_and_ticket_expiry (test_auth.Authentication.test_clock_edges_and_ticket_expiry) ... ok
+test_expiry_and_binding (test_auth.Authentication.test_expiry_and_binding) ... ok
+test_login (test_auth.Authentication.test_login) ... Reopened cache in another process. Duplicate refused and logged.
+AS and TGS accepted staff01
+Mutual authentication accepted staff01
+Access denied
+AS and TGS accepted staff02
+Mutual authentication accepted staff02
+Access denied
+AS and TGS accepted staff03
+Mutual authentication accepted staff03
+Access denied
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.760s
+
+OK
+OK concurrency, persistence, clock limits, expiry, ticket context and mutual authentication
+Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.

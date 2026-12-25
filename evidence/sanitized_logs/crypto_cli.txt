@@ -1,0 +1,19 @@
+Fri Dec 18 20:29:54 UTC 2026
+docker exec scp-g03-m1-client-br-1 python3 tests/cli_check.py
+generate ed25519 sig.key OK
+generate hmac mac.key OK
+generate aes aes.key OK
+generate x25519 a.key OK
+generate x25519 b.key OK
+sign sig.key message signature OK
+verify sig.key.pub message signature OK
+verify sig.key.pub changed signature refused as expected
+mac mac.key message tag OK
+check-mac mac.key message tag OK
+check-mac mac.key changed tag refused as expected
+encrypt aes.key message sealed --aad 03 OK
+decrypt aes.key sealed output --aad 03 OK
+decrypt aes.key sealed invalid --aad 04 refused as expected
+ecdh a.key b.key.pub ab.key OK
+ecdh b.key a.key.pub ba.key OK
+PASS: binary round trip, agreement and refusal without output.

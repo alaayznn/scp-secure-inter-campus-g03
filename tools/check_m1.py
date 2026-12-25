@@ -18,8 +18,8 @@ def main():
     cfg=json.loads((ROOT/'project.json').read_text(encoding='utf-8'))
     gid=cfg['group_id']; g=str(int(gid))
     check('confirmed_group', gid=='03' and g=='3', 'User confirmed G3; normalized 03/3.')
-    check('member_records', len(cfg['members'])==2 and cfg['group_size_exception_approved'] is True,
-          'Two names/IDs supplied by user; user reports instructor approval for two-member exception only.')
+    check('member_records', len(cfg['members'])==len({m['student_id'] for m in cfg['members']})==3,
+          'Three group members with unique student IDs.')
     compose=json.loads((ROOT/'lab/docker-compose.yml').read_text(encoding='utf-8'))
     services=compose['services']; nets=compose['networks']
     expected={'gw-hq','gw-branch','web-hq','kdc','client-br','attacker'}
@@ -51,8 +51,8 @@ def main():
             check('compose_resolved_group_values',correct,'Group FQDNs/IPs and six services/three internal networks checked after interpolation.')
     else:
         checks.append({'check':'official_compose_schema','result':'NOT_TESTED','detail':'Requires an installed Docker CLI and local lab/.env; no installation or startup attempted by this checker.'})
-    check('baseline_no_future_vpn', not (ROOT/'ipsec/gw-hq/swanctl.conf').exists() and not (ROOT/'ipsec/gw-branch/swanctl.conf').exists(), 'Fixed swanctl paths deliberately absent in M1.')
     entry=(ROOT/'lab/roles/baseline-entrypoint.sh').read_text()
+    check('baseline_vpn_guard', 'refuse ambiguous baseline' in entry and 'swanctl.conf' in entry, 'The historical entry point refuses to run with final VPN files.')
     check('baseline_routes_and_marker', all(s in entry for s in ('172.16.$g.20','172.16.$g.10','10.$g.1.1','10.$g.2.1','SCP-M1-G%s-HTTP-CLEAR','ip route del default','ip xfrm policy','nginx -t')), 'Static route/marker/control declarations checked; shell not run.')
     bash=shutil.which('bash')
     if not bash:

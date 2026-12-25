@@ -1,0 +1,224 @@
+2026-12-18T20:50:02+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 tests/trust_checks.py staff01
+OK staff01 is a signing leaf
+OK Staff profile has only email SAN and clientAuth
+$ docker exec scp-g03-m1-gw-hq-1 python3 tests/trust_checks.py gw-hq
+OK gw-hq is a signing leaf
+OK gw-hq has exact DNS and IP SANs and IKE EKU
+$ docker exec scp-g03-m1-gw-hq-1 swanctl --list-conns
+campus: IKEv2, no reauthentication, rekeying every 10800s, dpd delay 30s
+  local:  172.16.3.10
+  remote: 172.16.3.20
+  local public key authentication:
+    id: gw-hq.g03.scp.lab
+    certs: CN=gw-hq.g03.scp.lab
+  remote public key authentication:
+    id: gw-branch.g03.scp.lab
+    cacerts: CN=AABU SCP Root CA g03
+  lan: TUNNEL, rekeying every 2700s, dpd action is none
+    local:  10.3.1.0/24
+    remote: 10.3.2.0/24
+OK gw-hq pins the opposite FQDN and G03 root
+$ docker exec scp-g03-m1-gw-hq-1 cat /etc/swanctl/swanctl.conf
+connections {
+  campus {
+    version = 2
+    local_addrs = 172.16.3.10
+    remote_addrs = 172.16.3.20
+    proposals = aes256gcm16-prfsha384-ecp384
+    rekey_time = 3h
+    over_time = 1h
+    dpd_delay = 30s
+    keyingtries = 0
+    mobike = no
+    send_cert = always
+    local {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      certs = gw-hq.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+    children {
+      lan {
+        local_ts = 10.3.1.0/24
+        remote_ts = 10.3.2.0/24
+        esp_proposals = aes256gcm16-ecp384
+        mode = tunnel
+        rekey_time = 45m
+        life_time = 60m
+        start_action = none
+        dpd_action = clear
+        close_action = none
+      }
+    }
+  }
+}
+OK strict revocation
+$ docker exec scp-g03-m1-gw-branch-1 python3 tests/trust_checks.py gw-branch
+OK gw-branch is a signing leaf
+OK gw-branch has exact DNS and IP SANs and IKE EKU
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-conns
+campus: IKEv2, no reauthentication, rekeying every 10800s, dpd delay 30s
+  local:  172.16.3.20
+  remote: 172.16.3.10
+  local public key authentication:
+    id: gw-branch.g03.scp.lab
+    certs: CN=gw-branch.g03.scp.lab
+  remote public key authentication:
+    id: gw-hq.g03.scp.lab
+    cacerts: CN=AABU SCP Root CA g03
+  lan: TUNNEL, rekeying every 2700s, dpd action is start
+    local:  10.3.2.0/24
+    remote: 10.3.1.0/24
+OK gw-branch pins the opposite FQDN and G03 root
+$ docker exec scp-g03-m1-gw-branch-1 cat /etc/swanctl/swanctl.conf
+connections {
+  campus {
+    version = 2
+    local_addrs = 172.16.3.20
+    remote_addrs = 172.16.3.10
+    proposals = aes256gcm16-prfsha384-ecp384
+    rekey_time = 3h
+    over_time = 1h
+    dpd_delay = 30s
+    keyingtries = 0
+    mobike = no
+    send_cert = always
+    local {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      certs = gw-branch.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+    children {
+      lan {
+        local_ts = 10.3.2.0/24
+        remote_ts = 10.3.1.0/24
+        esp_proposals = aes256gcm16-ecp384
+        mode = tunnel
+        rekey_time = 45m
+        life_time = 60m
+        start_action = start
+        dpd_action = restart
+        close_action = none
+      }
+    }
+  }
+}
+OK strict revocation
+$ docker exec scp-g03-m1-gw-hq-1 swanctl --list-certs --type x509crl
+List of X.509 CRLs
+
+  issuer:   "CN=AABU SCP Issuing CA g03"
+  update:    this on Dec 18 20:49:10 2026, ok
+             next on Dec 19 20:49:10 2026, ok (expires in 23 hours)
+  serial:    10:00
+  authKeyId: 14:b7:a5:e1:d7:0b:ca:9a:42:6b:fe:90:66:6e:9e:ac:1d:11:ea:e4
+  1 revoked certificate:
+    6a:e1:1a:d1:06:c8:ed:07:e5:df:cd:cc:2a:1e:7d:01:75:93:23:d0: Dec 18 20:49:10 2026, unspecified
+
+  issuer:   "CN=AABU SCP Root CA g03"
+  update:    this on Dec 18 20:49:10 2026, ok
+             next on Jan 17 20:49:10 2027, ok (expires in 29 days)
+  serial:    10:00
+  authKeyId: 7c:0b:42:ee:fa:86:3f:c7:af:09:d0:fb:32:2c:44:df:c1:d9:2e:ae
+  0 revoked certificates
+$ python3 tools/lab.py revoke-gateway
+Container scp-g03-m1-gw-hq-1  Restarting
+ Container scp-g03-m1-web-hq-1  Restarting
+ Container scp-g03-m1-gw-branch-1  Restarting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+$ docker exec scp-g03-m1-gw-hq-1 tail -55 /run/charon.log
+00[DMN] Starting IKE charon daemon (strongSwan 5.9.13, Linux 6.18.58.1-microsoft-standard-WSL2, x86_64)
+00[CFG] PKCS11 module '<name>' lacks library path
+00[PTS] TPM 2.0 - could not load "libtss2-tcti-tabrmd.so.0"
+00[LIB] plugin 'tpm': failed to load - tpm_plugin_create returned NULL
+00[LIB] providers loaded by OpenSSL: legacy default
+00[CFG] install DNS servers in '/etc/resolv.conf'
+00[DMN] xauth-pam plugin requires CAP_AUDIT_WRITE capability
+00[LIB] plugin 'xauth-pam': failed to load - xauth_pam_plugin_create returned NULL
+00[KNL] received netlink error: Unknown device type (95)
+00[KNL] failed to create XFRM interface 'xfrmi-test-3385'
+00[NET] using forecast interface eth0
+00[CFG] joining forecast multicast groups: 224.0.0.1,224.0.0.22,224.0.0.251,224.0.0.252,239.255.255.250
+00[CFG] loaded 0 RADIUS server configurations
+00[CFG] HA config misses local/remote address
+00[LIB] loaded plugins: charon test-vectors ldap pkcs11 aesni aes rc2 sha2 sha1 md5 mgf1 rdrand random nonce x509 revocation constraints pubkey pkcs1 pkcs7 pkcs12 pgp dnskey sshkey pem openssl gcrypt pkcs8 af-alg fips-prf gmp curve25519 agent chapoly xcbc cmac hmac kdf ctr ccm gcm ntru drbg curl attr kernel-netlink resolve socket-default connmark forecast farp vici updown eap-identity eap-aka eap-md5 eap-gtc eap-dynamic eap-radius eap-tls eap-ttls eap-peap eap-tnc xauth-eap tnc-tnccs dhcp lookip error-notify certexpire led addrblock unity counters
+00[LIB] dropped capabilities, running as uid 0, gid 0
+00[JOB] spawning 16 worker threads
+12[CFG] loaded certificate 'CN=AABU SCP Issuing CA g03'
+06[CFG] loaded certificate 'CN=gw-hq.g03.scp.lab'
+10[CFG] loaded certificate 'CN=AABU SCP Root CA g03'
+14[CFG] loaded certificate 'CN=AABU SCP Root CA g03'
+05[CFG] loaded certificate 'CN=AABU SCP Issuing CA g03'
+10[CFG] loaded ANY private key
+13[CFG] added vici connection: campus
+07[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (296 bytes)
+07[ENC] parsed IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+07[IKE] 172.16.3.20 is initiating an IKE_SA
+07[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384
+07[IKE] sending cert request for "CN=AABU SCP Root CA g03"
+07[IKE] sending cert request for "CN=AABU SCP Issuing CA g03"
+07[ENC] generating IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) CERTREQ N(FRAG_SUP) N(HASH_ALG) N(CHDLESS_SUP) N(MULT_AUTH) ]
+07[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (349 bytes)
+08[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (925 bytes)
+08[ENC] parsed IKE_AUTH request 1 [ IDi CERT N(INIT_CONTACT) CERTREQ IDr AUTH SA TSi TSr N(MULT_AUTH) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+08[IKE] received cert request for "CN=AABU SCP Root CA g03"
+08[IKE] received end entity cert "CN=gw-branch.g03.scp.lab"
+08[CFG] looking for peer configs matching 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+08[CFG] selected peer config 'campus'
+08[CFG]   using certificate "CN=gw-branch.g03.scp.lab"
+08[CFG]   using trusted intermediate ca certificate "CN=AABU SCP Issuing CA g03"
+08[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+08[CFG]   reached self-signed root ca with a path length of 1
+08[CFG] checking certificate status of "CN=gw-branch.g03.scp.lab"
+08[CFG]   using trusted certificate "CN=AABU SCP Issuing CA g03"
+08[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+08[CFG]   reached self-signed root ca with a path length of 0
+08[CFG]   crl correctly signed by "CN=AABU SCP Issuing CA g03"
+08[CFG]   crl is valid: until Dec 19 20:50:07 2026
+08[CFG] certificate was revoked on Dec 18 20:50:07 UTC 2026, reason: unspecified
+08[CFG]   using cached crl
+08[IKE] no trusted ECDSA public key found for 'gw-branch.g03.scp.lab'
+08[ENC] generating IKE_AUTH response 1 [ N(AUTH_FAILED) ]
+08[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (65 bytes)
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+
+OK revoked gateway refused
+$ python3 tools/lab.py replace-gateway
+Container scp-g03-m1-web-hq-1  Restarting
+ Container scp-g03-m1-gw-hq-1  Restarting
+ Container scp-g03-m1-gw-branch-1  Restarting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, a262c030b9687a2e_i* 9923e1097bc917dc_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 1s ago, rekeying in 8815s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 1s ago, rekeying in 2388s, expires in 3599s
+    in  cca50c34,      0 bytes,     0 packets
+    out c5d1ebaf,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK reissued gateway recovery
+Both peer IDs and profiles matched. strongSwan refused a revoked gateway. Reissue restored access.

@@ -1,0 +1,14 @@
+2026-12-18T20:47:44+00:00
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -w '%{http_code}' https://portal.g03.scp.lab/staff/
+Access denied
+403
+OK generic HTTP 403
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt --cert /run/identity/staff03.crt --key /run/identity/staff03.key -w '%{http_code}' https://portal.g03.scp.lab/staff/
+Access denied
+403
+OK generic HTTP 403
+$ docker exec scp-g03-m1-web-hq-1 tail -2 /run/site/logs/access.log
+2026-12-18T20:47:44+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T20:47:44+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+OK distinct internal reasons
+Both requests returned the same 403. The access log distinguished absent and revoked credentials.

@@ -28,3 +28,16 @@ tmp/
 Thumbs.db
 .DS_Store
 # Capture files are NOT blanket-ignored: review real lab evidence before staging.
+
+# Test account material and persistent replay data
+*.login
+*.user
+*.salt
+*.db
+*.db-*
+*.vhdx
+/SCP_G03_M2-M4.zip
+/SCP_G03_M2-M4.sha256
+/SCP_G03.bundle
+/SCP_G03.bundle.sha256
+/SCP_G03_git_review.txt

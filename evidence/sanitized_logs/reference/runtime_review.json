@@ -1,0 +1,90 @@
+{
+  "utc": "2026-12-18T20:48:52.870947+00:00",
+  "command": "python3 tests/runtime_review.py",
+  "roles": {
+    "gw-hq": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.1",
+        "scp-g03-m1_wan": "172.16.3.10"
+      },
+      "forwarding": "1",
+      "identity_volumes": [
+        "scp03-final-gw-hq"
+      ],
+      "private_modes": [
+        "600 gw-hq.key"
+      ]
+    },
+    "gw-branch": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_branch": "10.3.2.1",
+        "scp-g03-m1_wan": "172.16.3.20"
+      },
+      "forwarding": "1",
+      "identity_volumes": [
+        "scp03-final-gw-branch"
+      ],
+      "private_modes": [
+        "600 gw-branch.key"
+      ]
+    },
+    "web-hq": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.10"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-final-web-hq"
+      ],
+      "private_modes": [
+        "600 portal.key",
+        "600 service.key"
+      ]
+    },
+    "client-br": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_branch": "10.3.2.10"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-final-client-br"
+      ],
+      "private_modes": [
+        "600 staff03.key",
+        "600 staff02.key",
+        "600 staff01.key"
+      ]
+    },
+    "kdc": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.20"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-final-kdc"
+      ],
+      "private_modes": [
+        "600 tgt.key",
+        "600 service.key"
+      ]
+    },
+    "attacker": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_wan": "172.16.3.66"
+      },
+      "forwarding": "0",
+      "identity_volumes": [],
+      "private_modes": []
+    }
+  },
+  "network": "3 internal bridges, IP masquerading disabled. No default routes or host port bindings.",
+  "tunnel": "campus: #2, ESTABLISHED, IKEv2, 9aac49fe95bd8135_i* 692e560653004b47_r\n  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]\n  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]\n  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384\n  established 8s ago, rekeying in 9339s\n  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256\n    installed 35s ago, rekeying in 2095s, expires in 3565s\n    in  c97abf0d,  11250 bytes,    47 packets,     6s ago\n    out c49e9f8c,   6830 bytes,    46 packets,     6s ago\n    local  10.3.2.0/24\n    remote 10.3.1.0/24",
+  "tunnel_wait_seconds": 0.33,
+  "status": "PASS"
+}

@@ -1,0 +1,90 @@
+{
+  "utc": "2026-12-18T20:51:03.437366+00:00",
+  "command": "python3 tests/runtime_review.py",
+  "roles": {
+    "gw-hq": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.1",
+        "scp-g03-m1_wan": "172.16.3.10"
+      },
+      "forwarding": "1",
+      "identity_volumes": [
+        "scp03-check-1a91367c05d7-gw-hq"
+      ],
+      "private_modes": [
+        "600 gw-hq.key"
+      ]
+    },
+    "gw-branch": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_branch": "10.3.2.1",
+        "scp-g03-m1_wan": "172.16.3.20"
+      },
+      "forwarding": "1",
+      "identity_volumes": [
+        "scp03-check-1a91367c05d7-gw-branch"
+      ],
+      "private_modes": [
+        "600 gw-branch.key"
+      ]
+    },
+    "web-hq": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.10"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-check-1a91367c05d7-web-hq"
+      ],
+      "private_modes": [
+        "600 portal.key",
+        "600 service.key"
+      ]
+    },
+    "client-br": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_branch": "10.3.2.10"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-check-1a91367c05d7-client-br"
+      ],
+      "private_modes": [
+        "600 staff03.key",
+        "600 staff02.key",
+        "600 staff01.key"
+      ]
+    },
+    "kdc": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_hq": "10.3.1.20"
+      },
+      "forwarding": "0",
+      "identity_volumes": [
+        "scp03-check-1a91367c05d7-kdc"
+      ],
+      "private_modes": [
+        "600 tgt.key",
+        "600 service.key"
+      ]
+    },
+    "attacker": {
+      "health": "healthy",
+      "address": {
+        "scp-g03-m1_wan": "172.16.3.66"
+      },
+      "forwarding": "0",
+      "identity_volumes": [],
+      "private_modes": []
+    }
+  },
+  "network": "3 internal bridges, IP masquerading disabled. No default routes or host port bindings.",
+  "tunnel": "campus: #2, ESTABLISHED, IKEv2, 16e779590714d6dc_i* ed0c82480e3b6483_r\n  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]\n  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]\n  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384\n  established 9s ago, rekeying in 8038s\n  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256\n    installed 39s ago, rekeying in 1788s, expires in 3561s\n    in  c60ea32e,  11249 bytes,    47 packets,     6s ago\n    out ceac148d,   6882 bytes,    47 packets,     6s ago\n    local  10.3.2.0/24\n    remote 10.3.1.0/24",
+  "tunnel_wait_seconds": 0.63,
+  "status": "PASS"
+}

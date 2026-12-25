@@ -1,0 +1,45 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            35:01:f3:d4:3d:00:32:02:93:19:9e:3c:07:9d:7a:80:a7:be:a9:11
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: CN=AABU SCP Root CA g03
+        Validity
+            Not Before: Dec 18 20:17:11 2026 GMT
+            Not After : Dec 17 20:17:11 2028 GMT
+        Subject: CN=AABU SCP Issuing CA g03
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:e9:ee:e3:ed:6b:35:9b:75:59:af:a9:a8:30:2b:
+                    94:cb:90:4b:03:d6:7b:5f:0e:ab:6c:87:77:73:ae:
+                    91:09:3a:10:70:06:1f:60:36:b9:f5:80:18:8b:6f:
+                    1a:0a:e2:11:73:6c:da:ba:2d:26:77:30:9d:05:9a:
+                    58:57:bf:ce:bb:05:db:38:29:24:ca:51:b5:f6:80:
+                    aa:43:28:6b:63:11:4c:fd:a1:be:23:e9:45:89:13:
+                    5c:fb:22:cc:d5:11:4b
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:0
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+            X509v3 Subject Key Identifier: 
+                94:8E:94:11:E6:51:58:72:FA:A5:83:A4:EB:CF:0C:9F:4C:F7:E0:7E
+            X509v3 Authority Key Identifier: 
+                F7:32:27:20:76:9F:91:7E:98:0F:41:BA:C3:AD:78:73:BF:95:E1:4F
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://pki.g03.scp.lab/crl/root.crl
+
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:65:02:31:00:9d:85:33:64:56:13:13:c0:6e:5d:ff:8c:6a:
+        fa:de:e2:01:07:37:11:f4:d0:ef:96:07:34:f6:1e:60:91:f5:
+        d7:a0:29:fc:6d:66:c1:53:a5:e4:0b:3e:5c:7e:0a:cf:a6:02:
+        30:38:cd:c1:75:5a:91:74:90:6d:fa:7e:b3:82:a2:db:eb:61:
+        c1:71:d6:77:f6:cf:36:bf:18:9e:fb:5a:31:56:98:00:67:ce:
+        80:6e:8a:14:23:2b:7e:e2:ca:7e:50:74:64

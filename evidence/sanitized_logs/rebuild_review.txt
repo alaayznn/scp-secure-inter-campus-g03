@@ -1,0 +1,245 @@
+2026-12-18T20:47:28.766298+00:00  G03 automated rebuild  1a91367c05d7
+Entry point: python3 tests/rebuild.py. All check-state operations use SCP_REBUILD_ID=1a91367c05d7
+$ git rev-parse --is-shallow-repository
+false
+OK exit 0
+OK non-shallow checkout
+$ git rev-list --all --reflog --count
+6
+OK exit 0
+$ docker image inspect --format '{{.Id}}' scp-g03-lab:ubuntu24.04-m1
+sha256:a697bfe4de6c9914b7ba391150bb8a2f0e2d72e3b3e6d4b261a737ac8c3f1da5
+OK exit 0
+$ python3 tests/runtime_review.py
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+OK exit 0
+$ docker exec scp-g03-m1-client-br-1 openssl x509 -in /run/identity/root.crt -noout -fingerprint -sha256
+sha256 Fingerprint=76:EB:A3:1E:03:33:89:6A:8E:4E:79:AE:65:F6:D3:88:F1:8F:14:50:22:71:D1:FE:D9:2B:EA:34:0E:D7:04:57
+OK exit 0
+$ bash tests/run_all.sh --maintenance
+T1 PASS Two clean CAs. Eight original chains and the replacement validated. The independent chain failed with error 20.
+T2 PASS RFC 4231 and RFC 8032 matched. Byte changes failed authentication. X25519 keys agreed.
+T3 PASS The branch received CN=staff01 over HTTPS. nginx logged the same identity.
+T4 PASS Both requests returned the same 403. The access log distinguished absent and revoked credentials.
+T5 PARTIAL An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.
+T6 PARTIAL TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.
+T7 PASS 53 IPv4 packets on both WAN outputs. 49 ESP and 4 IKE. No marker or readable HTTP.
+T8 PARTIAL Both peer IDs and profiles matched. strongSwan refused a revoked gateway. Reissue restored access.
+T9 PASS HTTP timed out with charon stopped and the route present. 3 forwarded packets dropped. HTTPS recovered.
+T10 PARTIAL Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.
+T11 PASS The branch authenticated to both HQ services. Incorrect credentials returned Access denied.
+T12a NOT RUN No weakened service supplied.
+T12b PARTIAL Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.
+T13 PARTIAL Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+M4 PASS Portal certificate and IKE SA changed. HTTPS worked after each transition.
+OK exit 2
+OK 15 indexed results, no failed checks
+$ python3 tests/runtime_review.py
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+OK exit 0
+$ python3 tools/scan_secrets.py --check-only
+Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+OK exit 0
+OK pre-rebuild Git scan
+$ docker volume ls -q --filter name=scp03-check-1a91367c05d7
+
+OK exit 0
+OK no previous volumes in clean namespace
+$ python3 tools/lab.py down
+Removed project-owned L2 transit rules only.
+ Container scp-g03-m1-attacker-1  Stopping
+ Container scp-g03-m1-gw-branch-1  Stopping
+ Container scp-g03-m1-kdc-1  Stopping
+ Container scp-g03-m1-client-br-1  Stopping
+ Container scp-g03-m1-web-hq-1  Stopping
+ Container scp-g03-m1-client-br-1  Stopped
+ Container scp-g03-m1-client-br-1  Removing
+ Container scp-g03-m1-client-br-1  Removed
+ Container scp-g03-m1-attacker-1  Stopped
+ Container scp-g03-m1-attacker-1  Removing
+ Container scp-g03-m1-attacker-1  Removed
+ Container scp-g03-m1-kdc-1  Stopped
+ Container scp-g03-m1-kdc-1  Removing
+ Container scp-g03-m1-kdc-1  Removed
+ Container scp-g03-m1-web-hq-1  Stopped
+ Container scp-g03-m1-web-hq-1  Removing
+ Container scp-g03-m1-web-hq-1  Removed
+ Container scp-g03-m1-gw-branch-1  Stopped
+ Container scp-g03-m1-gw-branch-1  Removing
+ Container scp-g03-m1-gw-branch-1  Removed
+ Container scp-g03-m1-gw-hq-1  Stopping
+ Container scp-g03-m1-gw-hq-1  Stopped
+ Container scp-g03-m1-gw-hq-1  Removing
+ Container scp-g03-m1-gw-hq-1  Removed
+ Network scp-g03-m1_hq  Removing
+ Network scp-g03-m1_branch  Removing
+ Network scp-g03-m1_wan  Removing
+ Network scp-g03-m1_wan  Removed
+ Network scp-g03-m1_hq  Removed
+ Network scp-g03-m1_branch  Removed
+OK exit 0
+$ docker container ls -q --filter label=com.docker.compose.project=scp-g03-m1
+
+OK exit 0
+OK no active project container
+$ docker network ls -q --filter label=com.docker.compose.project=scp-g03-m1
+
+OK exit 0
+OK no active project network
+$ python3 tools/lab.py init
+
+OK exit 0
+$ python3 tools/lab.py up
+Installed 9 scoped rules on 3 project bridges; internal isolation retained.
+ Network scp-g03-m1_wan  Creating
+ Network scp-g03-m1_wan  Created
+ Network scp-g03-m1_hq  Creating
+ Network scp-g03-m1_hq  Created
+ Network scp-g03-m1_branch  Creating
+ Network scp-g03-m1_branch  Created
+ Container scp-g03-m1-kdc-1  Creating
+ Container scp-g03-m1-attacker-1  Creating
+ Container scp-g03-m1-client-br-1  Creating
+ Container scp-g03-m1-web-hq-1  Creating
+ Container scp-g03-m1-gw-hq-1  Creating
+ client-br IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-client-br-1  Created
+ gw-hq IPv4 forwarding is disabled. Networking will not work. 
+ web-hq IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-hq-1  Created
+ Container scp-g03-m1-gw-branch-1  Creating
+ Container scp-g03-m1-web-hq-1  Created
+ kdc IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-kdc-1  Created
+ attacker IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-attacker-1  Created
+ gw-branch IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-branch-1  Created
+ Container scp-g03-m1-gw-hq-1  Starting
+ Container scp-g03-m1-attacker-1  Starting
+ Container scp-g03-m1-kdc-1  Starting
+ Container scp-g03-m1-client-br-1  Starting
+ Container scp-g03-m1-web-hq-1  Starting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-client-br-1  Started
+ Container scp-g03-m1-attacker-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Waiting
+ Container scp-g03-m1-kdc-1  Started
+ Container scp-g03-m1-gw-hq-1  Healthy
+ Container scp-g03-m1-gw-branch-1  Starting
+ Container scp-g03-m1-gw-branch-1  Started
+OK exit 0
+$ python3 tests/runtime_review.py
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+OK exit 0
+$ docker exec scp-g03-m1-client-br-1 openssl x509 -in /run/identity/root.crt -noout -fingerprint -sha256
+sha256 Fingerprint=9F:50:E7:DD:0E:03:F4:B1:7D:BD:19:44:CB:4E:79:CD:B2:9D:F7:9C:FB:E7:83:24:21:15:EC:B0:6B:62:EF:A2
+OK exit 0
+OK different public root fingerprint
+$ bash tests/run_all.sh --maintenance
+T1 PASS Two clean CAs. Eight original chains and the replacement validated. The independent chain failed with error 20.
+T2 PASS RFC 4231 and RFC 8032 matched. Byte changes failed authentication. X25519 keys agreed.
+T3 PASS The branch received CN=staff01 over HTTPS. nginx logged the same identity.
+T4 PASS Both requests returned the same 403. The access log distinguished absent and revoked credentials.
+T5 PARTIAL An empty trust store refused the real portal. G03 root trust, SAN and full-chain CRL checks succeeded.
+T6 PARTIAL TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.
+T7 PASS 54 IPv4 packets on both WAN outputs. 50 ESP and 4 IKE. No marker or readable HTTP.
+T8 PARTIAL Both peer IDs and profiles matched. strongSwan refused a revoked gateway. Reissue restored access.
+T9 PASS HTTP timed out with charon stopped and the route present. 3 forwarded packets dropped. HTTPS recovered.
+T10 PARTIAL Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.
+T11 PASS The branch authenticated to both HQ services. Incorrect credentials returned Access denied.
+T12a NOT RUN No weakened service supplied.
+T12b PARTIAL Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.
+T13 PARTIAL Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+M4 PASS Portal certificate and IKE SA changed. HTTPS worked after each transition.
+OK exit 2
+OK 15 indexed results, no failed checks
+$ python3 tests/runtime_review.py
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+OK exit 0
+OK same results for every matrix row and the separate M4 operation
+OK independent WAN recording
+$ python3 tools/lab.py down
+Removed project-owned L2 transit rules only.
+ Container scp-g03-m1-web-hq-1  Stopping
+ Container scp-g03-m1-client-br-1  Stopping
+ Container scp-g03-m1-gw-branch-1  Stopping
+ Container scp-g03-m1-kdc-1  Stopping
+ Container scp-g03-m1-attacker-1  Stopping
+ Container scp-g03-m1-web-hq-1  Stopped
+ Container scp-g03-m1-web-hq-1  Removing
+ Container scp-g03-m1-web-hq-1  Removed
+ Container scp-g03-m1-attacker-1  Stopped
+ Container scp-g03-m1-attacker-1  Removing
+ Container scp-g03-m1-attacker-1  Removed
+ Container scp-g03-m1-kdc-1  Stopped
+ Container scp-g03-m1-kdc-1  Removing
+ Container scp-g03-m1-client-br-1  Stopped
+ Container scp-g03-m1-client-br-1  Removing
+ Container scp-g03-m1-kdc-1  Removed
+ Container scp-g03-m1-client-br-1  Removed
+ Container scp-g03-m1-gw-branch-1  Stopped
+ Container scp-g03-m1-gw-branch-1  Removing
+ Container scp-g03-m1-gw-branch-1  Removed
+ Container scp-g03-m1-gw-hq-1  Stopping
+ Container scp-g03-m1-gw-hq-1  Stopped
+ Container scp-g03-m1-gw-hq-1  Removing
+ Container scp-g03-m1-gw-hq-1  Removed
+ Network scp-g03-m1_branch  Removing
+ Network scp-g03-m1_hq  Removing
+ Network scp-g03-m1_wan  Removing
+ Network scp-g03-m1_branch  Removed
+ Network scp-g03-m1_wan  Removed
+ Network scp-g03-m1_hq  Removed
+OK exit 0
+$ python3 tools/lab.py up
+Installed 9 scoped rules on 3 project bridges; internal isolation retained.
+ Network scp-g03-m1_branch  Creating
+ Network scp-g03-m1_branch  Created
+ Network scp-g03-m1_wan  Creating
+ Network scp-g03-m1_wan  Created
+ Network scp-g03-m1_hq  Creating
+ Network scp-g03-m1_hq  Created
+ Container scp-g03-m1-gw-hq-1  Creating
+ Container scp-g03-m1-web-hq-1  Creating
+ Container scp-g03-m1-client-br-1  Creating
+ Container scp-g03-m1-attacker-1  Creating
+ Container scp-g03-m1-kdc-1  Creating
+ gw-hq IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-hq-1  Created
+ Container scp-g03-m1-gw-branch-1  Creating
+ attacker IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-attacker-1  Created
+ kdc IPv4 forwarding is disabled. Networking will not work. 
+ client-br IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-kdc-1  Created
+ Container scp-g03-m1-client-br-1  Created
+ web-hq IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-web-hq-1  Created
+ gw-branch IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-branch-1  Created
+ Container scp-g03-m1-client-br-1  Starting
+ Container scp-g03-m1-web-hq-1  Starting
+ Container scp-g03-m1-kdc-1  Starting
+ Container scp-g03-m1-attacker-1  Starting
+ Container scp-g03-m1-gw-hq-1  Starting
+ Container scp-g03-m1-client-br-1  Started
+ Container scp-g03-m1-attacker-1  Started
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-kdc-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Waiting
+ Container scp-g03-m1-gw-hq-1  Healthy
+ Container scp-g03-m1-gw-branch-1  Starting
+ Container scp-g03-m1-gw-branch-1  Started
+OK exit 0
+$ python3 tests/runtime_review.py
+PASS: six healthy nodes, gateway forwarding, isolated networks, role volumes, 0600 keys and installed tunnel.
+OK exit 0
+$ docker exec scp-g03-m1-client-br-1 openssl x509 -in /run/identity/root.crt -noout -fingerprint -sha256
+sha256 Fingerprint=76:EB:A3:1E:03:33:89:6A:8E:4E:79:AE:65:F6:D3:88:F1:8F:14:50:22:71:D1:FE:D9:2B:EA:34:0E:D7:04:57
+OK exit 0
+OK original demo root restored
+PASS for reproducibility of the implemented checks. Missing scenarios remain unverified.
+2026-12-18T20:51:40.198888+00:00

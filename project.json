@@ -4,15 +4,19 @@
     {
       "name": "الاء يزن احمد الزعبي",
       "student_id": "2350906014",
-      "planned_role": "Primary implementation and integration"
+      "planned_role": "Network integration, IKEv2, firewall and rebuild"
     },
     {
-      "name": "بغداد ثامركساب بني خالد",
-      "student_id": "2300906110",
-      "planned_role": "Review and independent retesting"
+      "name": "ريتاج ثائر محمود صافي",
+      "student_id": "2300906130",
+      "planned_role": "PKI, TLS, staff access and revocation"
+    },
+    {
+      "name": "ليان احمد عبدالله البرماوي",
+      "student_id": "2300906016",
+      "planned_role": "Crypto tool, ticket protocol and evidence review"
     }
   ],
-  "group_size_exception_approved": true,
   "instructor_github": null,
   "prepared_on": "2026-11-07",
   "specification": "SCP_Final_Project_Specification_English_2026_v1.pdf",
@@ -21,5 +25,6 @@
     "url": "https://github.com/alaayznn/scp-secure-inter-campus-g03",
     "visibility": "public",
     "visibility_exception_approved": null
-  }
+  },
+  "team_updated_on": "2026-12-18"
 }

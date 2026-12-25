@@ -1,0 +1,68 @@
+Fri Dec 18 20:22:59 UTC 2026
+sha256:a697bfe4de6c9914b7ba391150bb8a2f0e2d72e3b3e6d4b261a737ac8c3f1da5
+python3 tools/lab.py init
+ Network scp-g03-m1_hq  Creating
+ Network scp-g03-m1_hq  Created
+ Network scp-g03-m1_branch  Creating
+ Network scp-g03-m1_branch  Created
+ Network scp-g03-m1_wan  Creating
+ Network scp-g03-m1_wan  Created
+ Container scp-g03-m1-kdc-1  Creating
+ Container scp-g03-m1-gw-hq-1  Creating
+ Container scp-g03-m1-client-br-1  Creating
+ Container scp-g03-m1-gw-branch-1  Creating
+ Container scp-g03-m1-web-hq-1  Creating
+ Container scp-g03-m1-attacker-1  Creating
+ gw-branch IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-branch-1  Created
+ gw-hq IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-gw-hq-1  Created
+ client-br IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-client-br-1  Created
+ kdc IPv4 forwarding is disabled. Networking will not work. 
+ web-hq IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-kdc-1  Created
+ Container scp-g03-m1-web-hq-1  Created
+ attacker IPv4 forwarding is disabled. Networking will not work. 
+ Container scp-g03-m1-attacker-1  Created
+ Container scp-g03-m1-web-hq-1  Starting
+ Container scp-g03-m1-client-br-1  Starting
+ Container scp-g03-m1-gw-hq-1  Starting
+ Container scp-g03-m1-kdc-1  Starting
+ Container scp-g03-m1-attacker-1  Starting
+ Container scp-g03-m1-gw-branch-1  Starting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-client-br-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-kdc-1  Started
+ Container scp-g03-m1-attacker-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+Installed 9 scoped rules on 3 project bridges; internal isolation retained.
+ Container scp-g03-m1-gw-branch-1  Restarting
+ Container scp-g03-m1-web-hq-1  Restarting
+ Container scp-g03-m1-gw-hq-1  Restarting
+ Container scp-g03-m1-web-hq-1  Started
+ Container scp-g03-m1-gw-hq-1  Started
+ Container scp-g03-m1-gw-branch-1  Started
+campus: #1, ESTABLISHED, IKEv2, f68de635285267bb_i* 3972a23ea759e8de_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 2s ago, rekeying in 10475s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 2s ago, rekeying in 1964s, expires in 3598s
+    in  c41e6713,      0 bytes,     0 packets
+    out cd40bca5,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+Campus staff
+Verified identity: CN=staff01
+Welcome staff01
+NAME                     IMAGE                        COMMAND                  SERVICE     CREATED          STATUS                            PORTS
+scp-g03-m1-attacker-1    scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   attacker    12 seconds ago   Up 11 seconds (healthy)           
+scp-g03-m1-client-br-1   scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   client-br   12 seconds ago   Up 11 seconds (healthy)           
+scp-g03-m1-gw-branch-1   scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   gw-branch   12 seconds ago   Up 5 seconds (health: starting)   
+scp-g03-m1-gw-hq-1       scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   gw-hq       12 seconds ago   Up 5 seconds (health: starting)   
+scp-g03-m1-kdc-1         scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   kdc         12 seconds ago   Up 11 seconds (healthy)           
+scp-g03-m1-web-hq-1      scp-g03-lab:ubuntu24.04-m1   "bash /work/tools/st…"   web-hq      12 seconds ago   Up 6 seconds (health: starting)   
+Fri Dec 18 20:23:16 UTC 2026

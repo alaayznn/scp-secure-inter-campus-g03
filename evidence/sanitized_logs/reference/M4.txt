@@ -1,0 +1,44 @@
+2026-12-18T20:48:43+00:00
+$ docker exec scp-g03-m1-web-hq-1 openssl x509 -in /run/identity/chain.crt -serial -noout
+serial=31F1C95DF5EDB48C9F2D0EFDED1EE3124F816D82
+$ python3 tools/lab.py rotate
+nginx: the configuration file /run/site/portal.conf syntax is ok
+nginx: configuration file /run/site/portal.conf test is successful
+2026/12/18 20:48:48 [notice] 75#75: signal process started
+$ docker exec scp-g03-m1-web-hq-1 openssl x509 -in /run/identity/chain.crt -serial -noout
+serial=49EBA10EFBF3A5ABEC6B84DE3171BF3CFA941693
+OK server certificate changed
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK HTTPS after rotation
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #1, ESTABLISHED, IKEv2, 5af866499e3e134e_i* 6883d2a75d1511c6_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 27s ago, rekeying in 7451s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 27s ago, rekeying in 2103s, expires in 3573s
+    in  c97abf0d,   8561 bytes,    36 packets,     0s ago
+    out c49e9f8c,   5536 bytes,    36 packets,     0s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --rekey --ike campus
+rekey completed successfully
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #2, ESTABLISHED, IKEv2, 9aac49fe95bd8135_i* 692e560653004b47_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 3s ago, rekeying in 9344s
+  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 30s ago, rekeying in 2100s, expires in 3570s
+    in  c97abf0d,   8561 bytes,    36 packets,     3s ago
+    out c49e9f8c,   5536 bytes,    36 packets,     3s ago
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+OK new IKE SA
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK HTTPS after rekey
+Portal certificate and IKE SA changed. HTTPS worked after each transition.

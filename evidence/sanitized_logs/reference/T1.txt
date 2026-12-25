@@ -1,0 +1,69 @@
+2026-12-18T20:47:36+00:00
+$ docker run --rm --network none -v './pki:/work/pki:ro' -v './tests:/work/tests:ro' -v './tls:/work/tls:ro' --entrypoint python3 scp-g03-lab:ubuntu24.04-m1 tests/portal.py
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+nginx version: nginx/1.24.0 (Ubuntu)
+root/root.crt: OK
+issuing/issuing.crt: OK
+portal.crt: OK
+gw-hq.crt: OK
+gw-branch.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+staff01.crt: OK
+staff02.crt: OK
+staff03.crt: OK
+portal.crt: OK
+OK independent CA chain refused
+nginx: the configuration file <temp>/site/portal.conf syntax is ok
+nginx: configuration file <temp>/site/portal.conf test is successful
+CN = AABU SCP Issuing CA g03
+error 20 at 1 depth lookup: unable to get local issuer certificate
+error <second-build>/portal.crt: verification failed
+gw-hq.crt: OK
+gw-branch.crt: OK
+OK public HTTPS and HSTS
+OK TLSv1_2
+OK TLSv1_3
+OK canonical redirect
+OK staff03 before revocation
+2026/12/18 20:47:40 [notice] 166#166: signal process started
+OK T3 verified staff01
+OK T3 verified staff02
+OK T4 /staff None generic 403
+OK T4 /staff staff03 generic 403
+OK T4 /staff/ None generic 403
+OK T4 /staff/ staff03 generic 403
+OK T4 /staff/reports None generic 403
+OK T4 /staff/reports staff03 generic 403
+OK T4 /%73taff/ None generic 403
+OK T4 /%73taff/ staff03 generic 403
+OK root CRL bytes
+OK issuing CRL bytes
+OK OpenSSL revocation error 23
+2026/12/18 20:47:41 [notice] 203#203: signal process started
+CN = staff03
+error 23 at 0 depth lookup: certificate revoked
+error staff03.crt: verification failed
+portal-next.crt: OK
+Portal serial 17AB8F07D6E0173D26859D6835351B9ADCF9399C => 6F9881D9CDF7F4DA120281528059809284B8549E successful requests during reload 12
+OK post-rotation staff access
+OK nginx log subject="CN=staff01"
+OK nginx log verify="NONE"
+OK nginx log certificate revoked
+2026/12/18 20:47:42 [notice] 205#205: signal process started
+2026-12-18T20:47:39+00:00 308 "/staff/" - - verify="-" subject="-"
+2026-12-18T20:47:39+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-18T20:47:40+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff03"
+2026-12-18T20:47:40+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T20:47:40+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+2026-12-18T20:47:40+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff02"
+2026-12-18T20:47:40+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T20:47:40+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T20:47:40+00:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T20:47:40+00:00 403 "/staff/reports" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T20:47:40+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="NONE" subject="-"
+2026-12-18T20:47:40+00:00 403 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="FAILED:certificate revoked" subject="CN=staff03"
+2026-12-18T20:47:42+00:00 200 "/staff/" TLSv1.3 TLS_AES_256_GCM_SHA384 verify="SUCCESS" subject="CN=staff01"
+OK two builds
+Two clean CAs. Eight original chains and the replacement validated. The independent chain failed with error 20.
