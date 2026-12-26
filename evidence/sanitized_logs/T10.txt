@@ -1,42 +1,42 @@
-2026-12-18T20:50:32+00:00
+2026-12-26T17:22:14+00:00
 $ docker exec scp-g03-m1-gw-hq-1 ip -o -4 addr show
 1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.16.3.10/24 brd 172.16.3.255 scope global eth0\       valid_lft forever preferred_lft forever
-3: eth1    inet 10.3.1.1/24 brd 10.3.1.255 scope global eth1\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.3.1.1/24 brd 10.3.1.255 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 172.16.3.10/24 brd 172.16.3.255 scope global eth1\       valid_lft forever preferred_lft forever
 $ docker exec scp-g03-m1-gw-hq-1 iptables -S
 -P INPUT DROP
 -P FORWARD DROP
 -P OUTPUT DROP
 -A INPUT -i lo -j ACCEPT
--A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
--A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth0 -p esp -j ACCEPT
--A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth1 -o eth0 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
--A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth0 -o eth1 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
+-A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A INPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -i eth1 -p esp -j ACCEPT
+-A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth0 -o eth1 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
+-A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth1 -o eth0 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
 -A OUTPUT -d 127.0.0.11/32 -j DROP
 -A OUTPUT -o lo -j ACCEPT
--A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
--A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth0 -p esp -j ACCEPT
+-A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A OUTPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -o eth1 -p esp -j ACCEPT
 OK exact ordered filter rules on gw-hq
 $ docker exec scp-g03-m1-gw-hq-1 cat /proc/sys/net/ipv6/conf/all/disable_ipv6
 1
 OK IPv6 disabled on gw-hq
 $ docker exec scp-g03-m1-gw-branch-1 ip -o -4 addr show
 1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
-2: eth0    inet 10.3.2.1/24 brd 10.3.2.255 scope global eth0\       valid_lft forever preferred_lft forever
-3: eth1    inet 172.16.3.20/24 brd 172.16.3.255 scope global eth1\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.16.3.20/24 brd 172.16.3.255 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.3.2.1/24 brd 10.3.2.255 scope global eth1\       valid_lft forever preferred_lft forever
 $ docker exec scp-g03-m1-gw-branch-1 iptables -S
 -P INPUT DROP
 -P FORWARD DROP
 -P OUTPUT DROP
 -A INPUT -i lo -j ACCEPT
--A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
--A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth1 -p esp -j ACCEPT
--A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth0 -o eth1 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
--A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth1 -o eth0 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
+-A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A INPUT -s 172.16.3.10/32 -d 172.16.3.20/32 -i eth0 -p esp -j ACCEPT
+-A FORWARD -s 10.3.2.0/24 -d 10.3.1.0/24 -i eth1 -o eth0 -m policy --dir out --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.10 --tunnel-src 172.16.3.20 -j ACCEPT
+-A FORWARD -s 10.3.1.0/24 -d 10.3.2.0/24 -i eth0 -o eth1 -m policy --dir in --pol ipsec --proto esp --mode tunnel --tunnel-dst 172.16.3.20 --tunnel-src 172.16.3.10 -j ACCEPT
 -A OUTPUT -d 127.0.0.11/32 -j DROP
 -A OUTPUT -o lo -j ACCEPT
--A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth1 -p udp -m multiport --dports 500,4500 -j ACCEPT
--A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth1 -p esp -j ACCEPT
+-A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth0 -p udp -m multiport --dports 500,4500 -j ACCEPT
+-A OUTPUT -s 172.16.3.20/32 -d 172.16.3.10/32 -o eth0 -p esp -j ACCEPT
 OK exact ordered filter rules on gw-branch
 $ docker exec scp-g03-m1-gw-branch-1 cat /proc/sys/net/ipv6/conf/all/disable_ipv6
 1
@@ -44,4 +44,65 @@ OK IPv6 disabled on gw-branch
 $ docker exec scp-g03-m1-attacker-1 ip -j -4 route
 [{"dst":"10.3.2.0/24","gateway":"172.16.3.20","dev":"eth0","flags":[]},{"dst":"172.16.3.0/24","dev":"eth0","protocol":"kernel","scope":"link","prefsrc":"172.16.3.66","flags":[]}]
 OK only WAN and branch routes
-Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.
+$ docker exec scp-g03-m1-attacker-1 nmap -Pn -n -sT -p- -T4 --min-rate 2000 --max-rate 4000 --max-retries 1 --host-timeout 60s 172.16.3.10 172.16.3.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-26 17:22 UTC
+Nmap scan report for 172.16.3.10
+Host is up.
+Skipping host 172.16.3.10 due to host timeout
+Nmap scan report for 172.16.3.20
+Host is up.
+Skipping host 172.16.3.20 due to host timeout
+Nmap done: 2 IP addresses (2 hosts up) scanned in 60.08 seconds
+TCP gateway scan: Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-26 17:22 UTC
+Nmap scan report for 172.16.3.10
+Host is up.
+Skipping host 172.16.3.10 due to host timeout
+Nmap scan report for 172.16.3.20
+Host is up.
+Skipping host 172.16.3.20 due to host timeout
+Nmap done: 2 IP addresses (2 hosts up) scanned in 60.08 seconds
+$ docker exec scp-g03-m1-attacker-1 nmap -Pn -n -sT -p 80,443,8800,8801 --max-retries 1 --host-timeout 30s 10.3.1.10 10.3.1.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-26 17:23 UTC
+Nmap scan report for 10.3.1.10
+Host is up (0.000013s latency).
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8800/tcp filtered sunwebadmin
+8801/tcp filtered unknown
+
+Nmap scan report for 10.3.1.20
+Host is up (0.000021s latency).
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8800/tcp filtered sunwebadmin
+8801/tcp filtered unknown
+
+Nmap done: 2 IP addresses (2 hosts up) scanned in 0.03 seconds
+HQ LAN scan: Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-26 17:23 UTC
+Nmap scan report for 10.3.1.10
+Host is up (0.000013s latency).
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8800/tcp filtered sunwebadmin
+8801/tcp filtered unknown
+
+Nmap scan report for 10.3.1.20
+Host is up (0.000021s latency).
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8800/tcp filtered sunwebadmin
+8801/tcp filtered unknown
+
+Nmap done: 2 IP addresses (2 hosts up) scanned in 0.03 seconds
+OK nmap TCP connect scans completed without raw-socket errors
+OK no TCP ports open on either gateway from attacker
+OK HQ LAN services unreachable from attacker
+Firewall policy and routes matched; bounded attacker TCP scans found no open gateway ports or reachable HQ services. IKE UDP 500/4500 acceptance is restricted by the verified peer-only firewall rules.

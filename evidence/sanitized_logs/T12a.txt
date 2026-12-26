@@ -1,2 +1,14 @@
-2026-12-18T20:50:35+00:00
-No weakened service supplied.
+2026-12-26T17:23:21+00:00
+$ docker exec scp-g03-m1-client-br-1 python3 tests/replay_acceptance.py matrix
+Mutual authentication accepted staff01
+Duplicate refused
+Access denied
+weak: same captured AP frame SHA256=ba7b1a588b4bd3a0c5ec2a001258fa9a04583d5ca9da0f6030a63ad53e055da7; first=accepted; replay=accepted
+hardened: same captured AP frame SHA256=ba7b1a588b4bd3a0c5ec2a001258fa9a04583d5ca9da0f6030a63ad53e055da7; first=accepted; replay=denied
+Mutual authentication accepted staff01
+Duplicate refused
+Access denied
+weak: same captured AP frame SHA256=ba7b1a588b4bd3a0c5ec2a001258fa9a04583d5ca9da0f6030a63ad53e055da7; first=accepted; replay=accepted
+hardened: same captured AP frame SHA256=ba7b1a588b4bd3a0c5ec2a001258fa9a04583d5ca9da0f6030a63ad53e055da7; first=accepted; replay=denied
+OK identical captured AP frame accepted twice by weak fixture
+One captured AP frame was replayed byte-for-byte and accepted twice by a temporary weak loopback fixture.

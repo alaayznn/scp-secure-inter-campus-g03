@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-18T20:51:03.437366+00:00",
+  "utc": "2026-12-26T17:27:02.304023+00:00",
   "command": "python3 tests/runtime_review.py",
   "roles": {
     "gw-hq": {
@@ -10,7 +10,7 @@
       },
       "forwarding": "1",
       "identity_volumes": [
-        "scp03-check-1a91367c05d7-gw-hq"
+        "scp03-check-030126abcdef-gw-hq"
       ],
       "private_modes": [
         "600 gw-hq.key"
@@ -24,7 +24,7 @@
       },
       "forwarding": "1",
       "identity_volumes": [
-        "scp03-check-1a91367c05d7-gw-branch"
+        "scp03-check-030126abcdef-gw-branch"
       ],
       "private_modes": [
         "600 gw-branch.key"
@@ -37,7 +37,7 @@
       },
       "forwarding": "0",
       "identity_volumes": [
-        "scp03-check-1a91367c05d7-web-hq"
+        "scp03-check-030126abcdef-web-hq"
       ],
       "private_modes": [
         "600 portal.key",
@@ -51,12 +51,12 @@
       },
       "forwarding": "0",
       "identity_volumes": [
-        "scp03-check-1a91367c05d7-client-br"
+        "scp03-check-030126abcdef-client-br"
       ],
       "private_modes": [
-        "600 staff03.key",
         "600 staff02.key",
-        "600 staff01.key"
+        "600 staff01.key",
+        "600 staff03.key"
       ]
     },
     "kdc": {
@@ -66,7 +66,7 @@
       },
       "forwarding": "0",
       "identity_volumes": [
-        "scp03-check-1a91367c05d7-kdc"
+        "scp03-check-030126abcdef-kdc"
       ],
       "private_modes": [
         "600 tgt.key",
@@ -84,7 +84,7 @@
     }
   },
   "network": "3 internal bridges, IP masquerading disabled. No default routes or host port bindings.",
-  "tunnel": "campus: #2, ESTABLISHED, IKEv2, 16e779590714d6dc_i* ed0c82480e3b6483_r\n  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]\n  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]\n  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384\n  established 9s ago, rekeying in 8038s\n  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256\n    installed 39s ago, rekeying in 1788s, expires in 3561s\n    in  c60ea32e,  11249 bytes,    47 packets,     6s ago\n    out ceac148d,   6882 bytes,    47 packets,     6s ago\n    local  10.3.2.0/24\n    remote 10.3.1.0/24",
-  "tunnel_wait_seconds": 0.63,
+  "tunnel": "campus: #1, ESTABLISHED, IKEv2, 81e71a4f121bf3d5_i* b67a95c1bd019363_r\n  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]\n  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]\n  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384\n  established 294s ago, rekeying in 10353s\n  lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256\n    installed 294s ago, rekeying in 1576s, expires in 3306s\n    in  c7f0ef0a,   5951 bytes,    27 packets,   225s ago\n    out c449842a,   4294 bytes,    27 packets,   226s ago\n    local  10.3.2.0/24\n    remote 10.3.1.0/24",
+  "tunnel_wait_seconds": 0.24,
   "status": "PASS"
 }

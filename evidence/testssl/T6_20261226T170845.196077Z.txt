@@ -1,0 +1,39 @@
+[7m Start 2026-12-26 17:08:55        -->> 10.3.1.10:443 (portal.g03.scp.lab) <<--[m
+
+ A record via:           supplied IP "10.3.1.10"
+ rDNS (10.3.1.10):       (instructed to skip DNS queries)
+[1;35m Testing with portal.g03.scp.lab:443 only worked using /usr/bin/openssl.[m
+[1;35m Test results may be somewhat better if the --ssl-native option is used.[m
+[0;35m Type "yes" to proceed and accept false negatives or positives --> [m Service detected:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [mnot offered
+[1m TLS 1.1    [mnot offered
+[1m TLS 1.2    [mnot offered
+[1m TLS 1.3    [m[0;35mUnexpected results[m, rerun with DEBUG>=2 or --ssl-native
+[1m NPN/SPDY   [m[0;35mThere's no such thing as NPN on TLS 1.3-only hosts[m
+[1m ALPN/HTTP2 [mhttp/1.1 (offered)
+
+
+[1m[4m Testing ciphers per protocol via OpenSSL plus sockets against the server, ordered by encryption strength [m
+
+Hexcode  Cipher Suite Name (OpenSSL)       KeyExch.   Encryption  Bits     Cipher Suite Name (IANA/RFC)
+-----------------------------------------------------------------------------------------------------------------------------
+[4mSSLv2[m
+ - 
+[4mSSLv3[m
+ - 
+[4mTLS 1[m
+ - 
+[4mTLS 1.1[m
+ - 
+[4mTLS 1.2[m
+ - 
+[4mTLS 1.3[m
+ x1302   TLS_AES_256_GCM_SHA384            ECDH[0;32m 253[m   AESGCM      256      TLS_AES_256_GCM_SHA384                             
+ x1301   TLS_AES_128_GCM_SHA256            ECDH[0;32m 253[m   AESGCM      128      TLS_AES_128_GCM_SHA256                             
+
+[7m Done 2026-12-26 17:09:21 [  35s] -->> 10.3.1.10:443 (portal.g03.scp.lab) <<--[m

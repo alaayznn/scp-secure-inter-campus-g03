@@ -1,12 +1,12 @@
-2026-12-18T20:50:20+00:00
+2026-12-26T17:22:00+00:00
 $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
 SCP-M1-G03-HTTP-CLEAR
 OK control before stop
 $ docker exec scp-g03-m1-gw-branch-1 iptables -vnxL FORWARD
 Chain FORWARD (policy DROP 0 packets, 0 bytes)
     pkts      bytes target     prot opt in     out     source               destination         
-      19     2536 ACCEPT     0    --  eth0   eth1    10.3.2.0/24          10.3.1.0/24          policy match dir out pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.10 tunnel-src 172.16.3.20
-      20     5293 ACCEPT     0    --  eth1   eth0    10.3.1.0/24          10.3.2.0/24          policy match dir in pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.20 tunnel-src 172.16.3.10
+     396    49097 ACCEPT     0    --  eth0   eth1    10.3.2.0/24          10.3.1.0/24          policy match dir out pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.10 tunnel-src 172.16.3.20
+     334    61644 ACCEPT     0    --  eth1   eth0    10.3.1.0/24          10.3.2.0/24          policy match dir in pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.20 tunnel-src 172.16.3.10
 $ docker exec scp-g03-m1-gw-branch-1 pkill -TERM -x charon
 
 $ docker exec scp-g03-m1-gw-branch-1 pgrep -x charon
@@ -20,25 +20,25 @@ $ docker exec scp-g03-m1-gw-branch-1 ip route
 10.3.2.0/24 dev eth0 proto kernel scope link src 10.3.2.1 
 172.16.3.0/24 dev eth1 proto kernel scope link src 172.16.3.20
 $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt --max-time 3 http://portal.g03.scp.lab/baseline.txt
-curl: (28) Connection timed out after 3002 milliseconds
+curl: (28) Connection timed out after 3000 milliseconds
 $ docker exec scp-g03-m1-gw-branch-1 iptables -vnxL FORWARD
 Chain FORWARD (policy DROP 3 packets, 180 bytes)
     pkts      bytes target     prot opt in     out     source               destination         
-      19     2536 ACCEPT     0    --  eth0   eth1    10.3.2.0/24          10.3.1.0/24          policy match dir out pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.10 tunnel-src 172.16.3.20
-      20     5293 ACCEPT     0    --  eth1   eth0    10.3.1.0/24          10.3.2.0/24          policy match dir in pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.20 tunnel-src 172.16.3.10
+     396    49097 ACCEPT     0    --  eth0   eth1    10.3.2.0/24          10.3.1.0/24          policy match dir out pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.10 tunnel-src 172.16.3.20
+     334    61644 ACCEPT     0    --  eth1   eth0    10.3.1.0/24          10.3.2.0/24          policy match dir in pol ipsec proto 50 mode tunnel tunnel-dst 172.16.3.20 tunnel-src 172.16.3.10
 OK FORWARD default drop counter rose
 $ docker restart -t 1 scp-g03-m1-gw-branch-1
 scp-g03-m1-gw-branch-1
 $ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
-campus: #1, ESTABLISHED, IKEv2, 4f284506fbd5fa31_i* 3c09d95338a4ff5e_r
+campus: #1, ESTABLISHED, IKEv2, 81e71a4f121bf3d5_i* b67a95c1bd019363_r
   local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
   remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
   AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
-  established 1s ago, rekeying in 10139s
+  established 1s ago, rekeying in 10646s
   lan: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
-    installed 1s ago, rekeying in 1826s, expires in 3599s
-    in  c60ea32e,      0 bytes,     0 packets
-    out ceac148d,      0 bytes,     0 packets
+    installed 1s ago, rekeying in 1869s, expires in 3599s
+    in  c7f0ef0a,      0 bytes,     0 packets
+    out c449842a,      0 bytes,     0 packets
     local  10.3.2.0/24
     remote 10.3.1.0/24
 $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt

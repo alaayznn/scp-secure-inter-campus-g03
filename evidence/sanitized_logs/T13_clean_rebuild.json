@@ -1,0 +1,34 @@
+{
+  "observed_utc": "2026-12-26T17:20:24+00:00",
+  "build_command": "python tools/lab.py build",
+  "buildkit_manifest": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63",
+  "image_tag": "scp-g03-lab:ubuntu24.04-m1",
+  "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63",
+  "fresh_identity_volume_prefix": "scp03-check-030126abcdef-",
+  "containers": {
+    "scp-g03-m1-gw-hq-1": {
+      "id": "40dbc674d5d51c3e94440da8da46bc4849f0e4007d00f0194ab57b3d5c1cf09b",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    },
+    "scp-g03-m1-gw-branch-1": {
+      "id": "28c71814f759b86e6a8d3fd340e763fa1e835b2c80585c505093259822918f57",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    },
+    "scp-g03-m1-web-hq-1": {
+      "id": "15c740a34c646afaa43a77a99b6e51a68abcaf5751f065cdb6e0e524e2611d12",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    },
+    "scp-g03-m1-kdc-1": {
+      "id": "73372063d248f2deaec5f11e20590993740dd4347704cde4d314c2cb9739e01f",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    },
+    "scp-g03-m1-client-br-1": {
+      "id": "d7affa064ffd445790d9c37d41bb07523bf9eaae10731d91ea4a0c1675d23747",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    },
+    "scp-g03-m1-attacker-1": {
+      "id": "dc26f1cc347224ff7a80e335f2b7d7caba78af3e1405a43f82fc953605fa1b9c",
+      "image_id": "sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63"
+    }
+  }
+}

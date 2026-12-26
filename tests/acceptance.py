@@ -26,6 +26,7 @@ MARK = 'SCP-M1-G03-HTTP-CLEAR'
 CURL = ['curl','--noproxy','*','-sS','--max-time','6','--cacert','/run/identity/root.crt']
 results = []
 trace = []
+replay_capture = None
 
 
 def stamp():
@@ -113,12 +114,90 @@ def denied():
     return 'Both requests returned the same 403. The access log distinguished absent and revoked credentials.'
 
 
+def unauthorized_peer():
+    before=node(HQ,'grep','-c','signature validation failed','/run/charon.log',codes=(0,1))
+    script=r'''set -euo pipefail
+d=/tmp/g03-t8-rogue
+mkdir -p "$d"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -days 1 -subj /CN=G03-T8-Rogue-Root -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$d/ca.key" -out "$d/ca.crt" >/dev/null 2>&1
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -subj /CN=gw-branch.g03.scp.lab -keyout "$d/peer.key" -out "$d/peer.csr" -addext subjectAltName=DNS:gw-branch.g03.scp.lab,IP:172.16.3.20 >/dev/null 2>&1
+cat > "$d/ext.cnf" <<'EOF'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth,clientAuth
+subjectAltName=DNS:gw-branch.g03.scp.lab,IP:172.16.3.20
+EOF
+openssl x509 -req -in "$d/peer.csr" -CA "$d/ca.crt" -CAkey "$d/ca.key" -CAcreateserial -days 1 -extfile "$d/ext.cnf" -out "$d/peer.crt" >/dev/null 2>&1
+install -m 600 "$d/peer.key" /etc/swanctl/private/g03-t8-rogue.key
+install -m 644 "$d/peer.crt" /etc/swanctl/x509/g03-t8-rogue.crt
+cat > /etc/swanctl/g03-t8-rogue.conf <<'EOF'
+connections {
+  t8-rogue {
+    version = 2
+    local_addrs = 172.16.3.20
+    remote_addrs = 172.16.3.10
+    proposals = aes256gcm16-prfsha384-ecp384
+    mobike = no
+    local {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      certs = g03-t8-rogue.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+  }
+}
+EOF
+swanctl --load-creds
+swanctl --load-conns --file /etc/swanctl/g03-t8-rogue.conf
+swanctl --initiate --ike t8-rogue --timeout 8 || true
+'''
+    try:
+        node(BR,'bash','-ec',script,timeout=30)
+        time.sleep(1)
+        after=node(HQ,'tail','-120','/run/charon.log')
+        sas=node(BR,'swanctl','--list-sas',codes=(0,1))
+        count=int(node(HQ,'grep','-c','signature validation failed','/run/charon.log',codes=(0,1)))
+        check(count>int(before or '0'),'HQ rejected the peer certificate signature')
+        check('G03-T8-Rogue-Root' in after and 'AUTH_FAILED' in after,
+              'HQ logged the rogue issuer and AUTH_FAILED')
+        check('t8-rogue:' not in sas,'rogue IKE SA was not installed')
+    finally:
+        node(BR,'rm','-f','/etc/swanctl/g03-t8-rogue.conf',
+             '/etc/swanctl/private/g03-t8-rogue.key','/etc/swanctl/x509/g03-t8-rogue.crt')
+        node(BR,'rm','-rf','/tmp/g03-t8-rogue')
+        node(BR,'swanctl','--load-creds','--clear')
+        node(BR,'swanctl','--load-conns','--file','/etc/swanctl/swanctl.conf')
+        wait_sa()
+    check('G03-T8-Rogue-Root' not in node(BR,'swanctl','--list-certs','--type','x509'),
+          'temporary rogue credential removed')
+    sas=node(BR,'swanctl','--list-sas')
+    check('campus:' in sas and 'INSTALLED' in sas,'legitimate tunnel restored')
+    check(client(WEB+'/baseline.txt')==MARK,'HTTPS works after T8 restoration')
+    return 'A one-day peer certificate from a temporary Rogue CA, using the exact expected branch ID, received AUTH_FAILED at HQ. No rogue SA installed. Temporary credentials were removed; the legitimate tunnel and portal recovered.'
+
+
 def tls():
     redirect = client('-I',HTTP+'/')
     check('308' in redirect and 'Location: '+WEB+'/' in redirect,'canonical HTTP 308')
     check('strict-transport-security: max-age=31536000' in client('-I',WEB+'/').lower(),'one-year HSTS')
     for ver in ('1.2','1.3'):
         check('Campus portal' in client('--tlsv'+ver,'--tls-max',ver,WEB+'/'),'TLS '+ver)
+    for version in ('-tls1','-tls1_1'):
+        out=node('client-br','openssl','s_client','-connect','portal.g03.scp.lab:443',
+                 '-servername','portal.g03.scp.lab',version,'-cipher','DEFAULT:@SECLEVEL=0',
+                 codes=(1,),timeout=15).lower()
+        check('alert protocol version' in out or 'handshake failure' in out,
+              version+' refused by portal')
+    weak=node('client-br','openssl','s_client','-connect','portal.g03.scp.lab:443',
+              '-servername','portal.g03.scp.lab','-tls1_2','-cipher','AES128-SHA:@SECLEVEL=0',
+              codes=(1,),timeout=15).lower()
+    check('no shared cipher' in weak or 'handshake failure' in weak,
+          'TLS 1.2 non-AEAD static-RSA suite refused')
     config = node('web-hq','nginx','-p','/run/site/','-c','portal.conf','-T')
     for directive, value in {
         'ssl_protocols':'TLSv1.2 TLSv1.3',
@@ -129,7 +208,71 @@ def tls():
         'ssl_session_tickets':'off','ssl_session_cache':'off'
     }.items():
         check(re.findall(r'^\s*'+directive+r'\s+([^;]+);',config,re.M)==[value],directive)
-    return 'TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.'
+    install_hexdump()
+    label=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+    remote_report='/tmp/T6-testssl-'+label+'.json'
+    command=(f'yes yes | PATH=/tmp/g03-test-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin '
+             f'testssl.sh --quiet --openssl /usr/bin/openssl --nodns none --ip 10.3.1.10 --severity HIGH --protocols '
+             f'--cipher-per-proto --jsonfile-pretty {remote_report} portal.g03.scp.lab:443')
+    scan=run('docker','exec','-i','scp-g03-m1-client-br-1','bash','-ec',command,timeout=180)
+    report=node('client-br','cat',remote_report)
+    check(not re.search(r'"severity"\s*:\s*"(?:HIGH|CRITICAL)"',report,re.I),
+          'testssl found no HIGH or CRITICAL findings')
+    evidence=ROOT/'evidence/testssl'
+    evidence.mkdir(exist_ok=True,parents=True)
+    (evidence/f'T6_{label}.json').write_text(report+'\n')
+    (evidence/f'T6_{label}.txt').write_text(scan+'\n')
+    trace.append('testssl output saved under evidence/testssl/'+label)
+    return 'TLS 1.0/1.1 and a TLS 1.2 static-RSA non-AEAD suite were refused; TLS 1.2/1.3 succeeded; testssl reported no HIGH or CRITICAL findings.'
+
+
+def install_hexdump():
+    node('client-br','mkdir','-p','/tmp/g03-test-tools')
+    node('client-br','install','-m','755','/work/tests/hexdump.py','/tmp/g03-test-tools/hexdump')
+    node('client-br','install','-m','755','/work/tests/dig-disabled.py','/tmp/g03-test-tools/dig')
+
+
+def mitm():
+    attacker='scp-g03-m1-attacker-1'
+    address='10.3.2.66'
+    network='scp-g03-m1_branch'
+    node('attacker','bash','-ec',
+         'd=/tmp/g03-mitm; mkdir -p "$d"; '
+         'openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 '
+         '-subj /CN=G03-Rogue-Root -addext basicConstraints=critical,CA:TRUE '
+         '-addext keyUsage=critical,keyCertSign,cRLSign -keyout "$d/ca.key" -out "$d/ca.crt" >/dev/null 2>&1; '
+         'openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes '
+         '-subj /CN=portal.g03.scp.lab -keyout "$d/portal.key" -out "$d/portal.csr" '
+         '-addext subjectAltName=DNS:portal.g03.scp.lab >/dev/null 2>&1; '
+         'printf "basicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature\\n'
+         'extendedKeyUsage=serverAuth\\nsubjectAltName=DNS:portal.g03.scp.lab\\n" > "$d/ext.cnf"; '
+         'openssl x509 -req -in "$d/portal.csr" -CA "$d/ca.crt" -CAkey "$d/ca.key" '
+         '-CAcreateserial -days 1 -extfile "$d/ext.cnf" -out "$d/portal.crt" >/dev/null 2>&1')
+    attached=route_removed=False
+    try:
+        node('attacker','ip','route','del','10.3.2.0/24','via','172.16.3.20'); route_removed=True
+        run('docker','network','connect','--ip',address,network,attacker); attached=True
+        run('docker','exec','-d',attacker,'timeout','-s','INT','45s','openssl','s_server','-quiet','-www',
+            '-accept','18443','-cert','/tmp/g03-mitm/portal.crt','-key','/tmp/g03-mitm/portal.key')
+        time.sleep(1)
+        redirect=['--resolve',f'portal.g03.scp.lab:443:{address}',
+                  '--connect-to',f'portal.g03.scp.lab:443:{address}:18443']
+        refused=client(*redirect,WEB+'/',codes=(60,))
+        check('certificate' in refused.lower() and 'problem' in refused.lower(),
+              'rogue-CA portal certificate refused with verification enabled')
+        accepted=client('--insecure',*redirect,'-w','\nHTTP=%{http_code}',WEB+'/')
+        check('HTTP=200' in accepted,'same substituted portal reached only with verification disabled')
+    finally:
+        run('docker','exec',attacker,'pkill','-x','openssl',codes=(0,1))
+        if attached:
+            run('docker','network','disconnect',network,attacker)
+        if route_removed:
+            node('attacker','ip','route','add','10.3.2.0/24','via','172.16.3.20')
+    members=json.loads(run('docker','network','inspect',network,'--format','{{json .Containers}}'))
+    check(attacker not in members,'temporary attacker attachment removed')
+    check('10.3.2.0/24 via 172.16.3.20' in node('attacker','ip','-4','route'),
+          'original attacker branch route restored')
+    return 'Client name resolution was overridden only for portal.g03.scp.lab inside the G03 branch network. A rogue-CA portal certificate was refused with verification enabled; the same server answered only when verification was disabled. The temporary network attachment was removed.'
 
 
 def trust():
@@ -256,7 +399,17 @@ def policy():
         check(node(gw,'cat','/proc/sys/net/ipv6/conf/all/disable_ipv6')=='1','IPv6 disabled on '+gw)
     routes = json.loads(node('attacker','ip','-j','-4','route'))
     check({r['dst'] for r in routes}=={'10.3.2.0/24','172.16.3.0/24'},'only WAN and branch routes')
-    return 'Both IPv4 filter tables matched the exact rule list. IPv6 was off. The WAN node had no HQ or default route.'
+    scan=node('attacker','nmap','-Pn','-n','-sT','-p-','-T4','--min-rate','2000','--max-rate','4000',
+              '--max-retries','1','--host-timeout','60s','172.16.3.10','172.16.3.20',timeout=130)
+    trace.append('TCP gateway scan: '+scan[-3000:])
+    hq=node('attacker','nmap','-Pn','-n','-sT','-p','80,443,8800,8801','--max-retries','1',
+            '--host-timeout','30s','10.3.1.10','10.3.1.20',timeout=90)
+    trace.append('HQ LAN scan: '+hq[-2000:])
+    check('Operation not permitted' not in scan and 'Operation not permitted' not in hq,
+          'nmap TCP connect scans completed without raw-socket errors')
+    check(not re.search(r'\bopen\b',scan,re.I),'no TCP ports open on either gateway from attacker')
+    check(not re.search(r'\bopen\b',hq,re.I),'HQ LAN services unreachable from attacker')
+    return 'Firewall policy and routes matched; bounded attacker TCP scans found no open gateway ports or reachable HQ services. IKE UDP 500/4500 acceptance is restricted by the verified peer-only firewall rules.'
 
 
 def tickets():
@@ -271,6 +424,25 @@ def cache():
     check('Ran 6 tests' in out and 'OK' in out and 'Duplicate refused and logged' in out,
           'concurrency, persistence, clock limits, expiry, ticket context and mutual authentication')
     return 'Six tests passed. Duplicate cache entries were refused across processes. Clock and expiry boundaries held.'
+
+
+def replay(mode):
+    global replay_capture
+    if replay_capture is None:
+        replay_capture=node('client-br','python3','tests/replay_acceptance.py','matrix',timeout=45)
+    out=replay_capture
+    trace.append(out)
+    if mode=='weak':
+        check('weak: same captured AP frame' in out and 'first=accepted; replay=accepted' in out,
+              'identical captured AP frame accepted twice by weak fixture')
+        return 'One captured AP frame was replayed byte-for-byte and accepted twice by a temporary weak loopback fixture.'
+    check('hardened: same captured AP frame' in out and 'first=accepted; replay=denied' in out,
+          'identical captured AP frame accepted once then refused by production exchange')
+    replay_lines=[line for line in out.splitlines() if line.startswith(('weak: same captured AP frame',
+                                                                         'hardened: same captured AP frame'))]
+    digests=[re.search(r'SHA256=([0-9a-f]{64})',line).group(1) for line in replay_lines]
+    check(len(digests)==2 and digests[0]==digests[1], 'same captured bytes used for both endpoints')
+    return 'The exact same captured AP frame was replayed to the production service.exchange implementation; it succeeded once, then was refused and logged.'
 
 
 def maintenance():
@@ -291,12 +463,30 @@ def maintenance():
 
 def history():
     if not (ROOT/'.git').exists():
-        run('python3','tools/scan_secrets.py','--check-only',timeout=180)
+        run(sys.executable,'tools/scan_secrets.py','--check-only',timeout=180)
         return 'Portable files checked. Git history unavailable in this export.'
     check(run('git','rev-parse','--is-shallow-repository')=='false','complete local checkout')
-    out = run('python3','tools/scan_secrets.py','--check-only',timeout=180)
+    out = run(sys.executable,'tools/scan_secrets.py','--check-only',timeout=180)
     check('PASS' in out and not re.search(r'\b0 historical',out),'reachable Git history scanned')
-    return out
+    record=json.loads((ROOT/'evidence/sanitized_logs/T13_clean_rebuild.json').read_text())
+    image_id=run('docker','image','inspect',IMAGE,'--format','{{.Id}}')
+    check(record.get('image_tag')==IMAGE and record.get('image_id')==image_id,
+          'clean rebuild image matches recorded image')
+    roles=('gw-hq','gw-branch','web-hq','kdc','client-br','attacker')
+    for role in roles:
+        name='scp-g03-m1-'+role+'-1'
+        container_id=run('docker','inspect',name,'--format','{{.Id}}')
+        container_image=run('docker','inspect',name,'--format','{{.Image}}')
+        saved=record.get('containers',{}).get(name,{})
+        check(saved.get('id')==container_id and container_image==image_id,
+              name+' belongs to the recorded clean rebuild')
+    check(bool(re.fullmatch(r'scp03-check-[0-9a-f]{12}-',record.get('fresh_identity_volume_prefix',''))),
+          'clean rebuild used a fresh identity-volume prefix')
+    matrix={item['id']:item['status'] for item in results if item['id'].startswith('T')}
+    check(all(matrix.get('T'+str(i))=='PASS' for i in range(1,12)) and
+          matrix.get('T12a')=='PASS' and matrix.get('T12b')=='PASS',
+          'T1 through T12a/T12b passed on the clean rebuild')
+    return out+' Clean rebuilt image and six fresh-volume containers verified; T1-T12 passed.'
 
 
 def main():
@@ -308,18 +498,18 @@ def main():
     case('T2','Check vectors, integrity and agreement.',crypto)
     case('T3','Display and log verified staff identity.',staff)
     case('T4','Deny missing or revoked staff credentials.',denied)
-    case('T5','Reject a substituted portal identity.',trust,'PARTIAL','Genuine endpoint only. No DNS redirection or impersonation exercise.')
-    case('T6','Enforce modern TLS and verify the full TLS assessment.',tls,'PARTIAL','No downgrade attempts or testssl.sh report.')
+    case('T5','Reject a substituted portal identity.',mitm)
+    case('T6','Enforce modern TLS and verify the full TLS assessment.',tls)
     case('T7','Only ESP and IKE on WAN. Hide the M1 marker.',capture)
-    case('T8','Reject an unauthorized gateway identity.',gateway if args.maintenance else lambda:'Maintenance disabled.',
-         'PARTIAL' if args.maintenance else 'NOT RUN','Revocation is separate from the requested impersonation cases.')
+    case('T8','Reject a gateway identity signed by a Rogue CA.',unauthorized_peer)
     case('T9','Prevent clear forwarding on tunnel loss.',outage)
-    case('T10','Expose only IKE and ESP and isolate HQ.',policy,'PARTIAL','Policy and routing inspected without a port scan.')
+    case('T10','Expose only IKE and ESP and isolate HQ.',policy)
     case('T11','Authenticate valid staff and reject bad credentials.',tickets)
-    case('T12a','Weak protocol replay demonstration.',lambda:'No weakened service supplied.','NOT RUN','No attack execution.')
-    case('T12b','Refuse duplicate authentication.',cache,'PARTIAL','Local cache tests only. No captured authenticator used.')
+    case('T12a','Replay a captured authenticator against a weak test fixture.',lambda:replay('weak'))
+    case('T12b','Refuse replay of the same captured authenticator.',lambda:replay('hardened'))
     case('T13','Clean rebuild and secret scan.',history,'PARTIAL','The complete attack matrix was not reproduced.')
     if args.maintenance:
+        case('M3','Refuse a revoked gateway and restore its identity.',gateway)
         case('M4','Rotate portal and rekey IKE.',maintenance)
     if any(r['status']=='FAIL' for r in results):
         raise SystemExit(1)

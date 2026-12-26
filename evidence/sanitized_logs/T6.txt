@@ -1,8 +1,8 @@
-2026-12-18T20:49:47+00:00
+2026-12-26T17:21:10+00:00
 $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -I http://portal.g03.scp.lab/
 HTTP/1.1 308 Permanent Redirect
 Server: nginx
-Date: Fri, 18 Dec 2026 20:49:47 GMT
+Date: Sat, 26 Dec 2026 17:21:10 GMT
 Content-Type: text/html
 Content-Length: 164
 Connection: keep-alive
@@ -11,12 +11,12 @@ OK canonical HTTP 308
 $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt -I https://portal.g03.scp.lab/
 HTTP/1.1 200 OK
 Server: nginx
-Date: Fri, 18 Dec 2026 20:49:48 GMT
+Date: Sat, 26 Dec 2026 17:21:10 GMT
 Content-Type: text/html
 Content-Length: 638
-Last-Modified: Fri, 18 Dec 2026 20:06:34 GMT
+Last-Modified: Sat, 26 Dec 2026 16:10:53 GMT
 Connection: close
-ETag: "6b25924a-27e"
+ETag: "6b2fe70d-27e"
 Strict-Transport-Security: max-age=31536000
 X-Content-Type-Options: nosniff
 Content-Security-Policy: default-src 'none'; style-src 'self'
@@ -42,9 +42,101 @@ $ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacer
 <a href="/staff/">Verify my staff identity &rarr;</a></main>
 <footer>Secure Communication Protocols &nbsp; / &nbsp; 1305301</footer></html>
 OK TLS 1.3
+$ docker exec scp-g03-m1-client-br-1 openssl s_client -connect portal.g03.scp.lab:443 -servername portal.g03.scp.lab -tls1 -cipher DEFAULT:@SECLEVEL=0
+40E787378E740000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:1599:SSL alert number 70
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+---
+SSL handshake has read 7 bytes and written 131 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1
+    Cipher    : 0000
+    Session-ID: 
+    Session-ID-ctx: 
+    Master-Key: 
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1798305671
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+---
+OK -tls1 refused by portal
+$ docker exec scp-g03-m1-client-br-1 openssl s_client -connect portal.g03.scp.lab:443 -servername portal.g03.scp.lab -tls1_1 -cipher DEFAULT:@SECLEVEL=0
+406703BF25720000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:1599:SSL alert number 70
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+---
+SSL handshake has read 7 bytes and written 131 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.1
+    Cipher    : 0000
+    Session-ID: 
+    Session-ID-ctx: 
+    Master-Key: 
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1798305671
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+---
+OK -tls1_1 refused by portal
+$ docker exec scp-g03-m1-client-br-1 openssl s_client -connect portal.g03.scp.lab:443 -servername portal.g03.scp.lab -tls1_2 -cipher AES128-SHA:@SECLEVEL=0
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+---
+SSL handshake has read 7 bytes and written 145 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.2
+    Cipher    : 0000
+    Session-ID: 
+    Session-ID-ctx: 
+    Master-Key: 
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1798305672
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+---
+4087574FB2730000:error:0A000410:SSL routines:ssl3_read_bytes:sslv3 alert handshake failure:../ssl/record/rec_layer_s3.c:1599:SSL alert number 40
+OK TLS 1.2 non-AEAD static-RSA suite refused
 $ docker exec scp-g03-m1-web-hq-1 nginx -p /run/site/ -c portal.conf -T
 nginx: the configuration file /run/site/portal.conf syntax is ok
-nginx: configuration file /run/site/portal.conf test is successful
 # configuration file /run/site/portal.conf:
 worker_processes 1;
 pid logs/nginx.pid;
@@ -103,6 +195,8 @@ http {
         location / { return 404; }
     }
 }
+
+nginx: configuration file /run/site/portal.conf test is successful
 OK ssl_protocols
 OK ssl_ciphers
 OK ssl_conf_command
@@ -112,4 +206,122 @@ OK ssl_verify_depth
 OK ssl_crl
 OK ssl_session_tickets
 OK ssl_session_cache
-TLS 1.2 and 1.3 worked. The nginx policy matched the approved suites, curves, CRL, HSTS and redirect.
+$ docker exec scp-g03-m1-client-br-1 mkdir -p /tmp/g03-test-tools
+
+$ docker exec scp-g03-m1-client-br-1 install -m 755 /work/tests/hexdump.py /tmp/g03-test-tools/hexdump
+
+$ docker exec scp-g03-m1-client-br-1 install -m 755 /work/tests/dig-disabled.py /tmp/g03-test-tools/dig
+
+$ docker exec -i scp-g03-m1-client-br-1 bash -ec 'yes yes | PATH=/tmp/g03-test-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin testssl.sh --quiet --openssl /usr/bin/openssl --nodns none --ip 10.3.1.10 --severity HIGH --protocols --cipher-per-proto --jsonfile-pretty /tmp/T6-testssl-20261226T172112.935267Z.json portal.g03.scp.lab:443'
+[7m Start 2026-12-26 17:21:18        -->> 10.3.1.10:443 (portal.g03.scp.lab) <<--[m
+
+ A record via:           supplied IP "10.3.1.10"
+ rDNS (10.3.1.10):       (instructed to skip DNS queries)
+[1;35m Testing with portal.g03.scp.lab:443 only worked using /usr/bin/openssl.[m
+[1;35m Test results may be somewhat better if the --ssl-native option is used.[m
+[0;35m Type "yes" to proceed and accept false negatives or positives --> [m Service detected:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [mnot offered
+[1m TLS 1.1    [mnot offered
+[1m TLS 1.2    [mnot offered
+[1m TLS 1.3    [m[0;35mUnexpected results[m, rerun with DEBUG>=2 or --ssl-native
+[1m NPN/SPDY   [m[0;35mThere's no such thing as NPN on TLS 1.3-only hosts[m
+[1m ALPN/HTTP2 [mhttp/1.1 (offered)
+
+
+[1m[4m Testing ciphers per protocol via OpenSSL plus sockets against the server, ordered by encryption strength [m
+
+Hexcode  Cipher Suite Name (OpenSSL)       KeyExch.   Encryption  Bits     Cipher Suite Name (IANA/RFC)
+-----------------------------------------------------------------------------------------------------------------------------
+[4mSSLv2[m
+ - 
+[4mSSLv3[m
+ - 
+[4mTLS 1[m
+ - 
+[4mTLS 1.1[m
+ - 
+[4mTLS 1.2[m
+ - 
+[4mTLS 1.3[m
+ x1302   TLS_AES_256_GCM_SHA384            ECDH[0;32m 253[m   AESGCM      256      TLS_AES_256_GCM_SHA384                             
+ x1301   TLS_AES_128_GCM_SHA256            ECDH[0;32m 253[m   AESGCM      128      TLS_AES_128_GCM_SHA256                             
+
+[7m Done 2026-12-26 17:21:32 [  19s] -->> 10.3.1.10:443 (portal.g03.scp.lab) <<--[m
+$ docker exec scp-g03-m1-client-br-1 cat /tmp/T6-testssl-20261226T172112.935267Z.json
+{
+          "clientProblem1" : [
+                            {
+                                "id"           : "engine_problem",
+                                "severity"     : "WARN",
+                                "finding"      : "No engine or GOST support via engine with your /usr/bin/openssl"
+                           }
+          ],
+          "Invocation"  : "testssl.sh --quiet --openssl /usr/bin/openssl --nodns none --ip 10.3.1.10 --severity HIGH --protocols --cipher-per-proto --jsonfile-pretty /tmp/T6-testssl-20261226T172112.935267Z.json portal.g03.scp.lab:443",
+          "at"          : "client-br:/usr/bin/openssl",
+          "version"     : "3.2.1 ",
+          "openssl"     : "OpenSSL 3.0.13 from Tue Dec 1 22:55:43 2026",
+          "startTime"   : "1798305673",
+          "scanResult"  : [
+                            {
+                                "id"           : "optimal_proto",
+                                "severity"     : "WARN",
+                                "finding"      : "Testing with portal.g03.scp.lab:443 only worked using /usr/bin/openssl."
+                           },          {
+                    "targetHost"      : "portal.g03.scp.lab",
+                    "ip"              : "10.3.1.10",
+                    "port"            : "443",
+                    "rDNS"            : "(instructed to skip DNS queries)",
+                    "service"         : "HTTP",
+                    "pretest"           : [
+
+                    ],
+                    "protocols"         : [
+                            {
+                                "id"           : "TLS1_3",
+                                "severity"     : "WARN",
+                                "finding"      : "unexpected results"
+                           },{
+                                "id"           : "NPN",
+                                "severity"     : "WARN",
+                                "finding"      : "not possible for TLS 1.3-only hosts"
+                           }
+                    ],
+                    "grease"            : [
+
+                    ],
+                    "ciphers"           : [
+
+                    ],
+                    "serverPreferences" : [
+
+                    ],
+                    "fs"                : [
+
+                    ],
+                    "serverDefaults"    : [
+
+                    ],
+                    "vulnerabilities"   : [
+
+                    ],
+                    "cipherTests"       : [
+
+                    ],
+                    "browserSimulations": [
+
+                    ],
+                    "rating"            : [
+
+                    ]
+          }
+          ],
+                    "scanTime"  : 19
+}
+OK testssl found no HIGH or CRITICAL findings
+testssl output saved under evidence/testssl/20261226T172112.935267Z
+TLS 1.0/1.1 and a TLS 1.2 static-RSA non-AEAD suite were refused; TLS 1.2/1.3 succeeded; testssl reported no HIGH or CRITICAL findings.

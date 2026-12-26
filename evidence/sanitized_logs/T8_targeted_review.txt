@@ -1,0 +1,299 @@
+$ docker exec scp-g03-m1-gw-hq-1 grep -c 'signature validation failed' /run/charon.log
+2
+$ docker exec scp-g03-m1-gw-branch-1 bash -ec 'set -euo pipefail
+d=/tmp/g03-t8-rogue
+mkdir -p "$d"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -days 1 -subj /CN=G03-T8-Rogue-Root -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$d/ca.key" -out "$d/ca.crt" >/dev/null 2>&1
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -subj /CN=gw-branch.g03.scp.lab -keyout "$d/peer.key" -out "$d/peer.csr" -addext subjectAltName=DNS:gw-branch.g03.scp.lab,IP:172.16.3.20 >/dev/null 2>&1
+cat > "$d/ext.cnf" <<'"'"'EOF'"'"'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth,clientAuth
+subjectAltName=DNS:gw-branch.g03.scp.lab,IP:172.16.3.20
+EOF
+openssl x509 -req -in "$d/peer.csr" -CA "$d/ca.crt" -CAkey "$d/ca.key" -CAcreateserial -days 1 -extfile "$d/ext.cnf" -out "$d/peer.crt" >/dev/null 2>&1
+install -m 600 "$d/peer.key" /etc/swanctl/private/g03-t8-rogue.key
+install -m 644 "$d/peer.crt" /etc/swanctl/x509/g03-t8-rogue.crt
+cat > /etc/swanctl/g03-t8-rogue.conf <<'"'"'EOF'"'"'
+connections {
+  t8-rogue {
+    version = 2
+    local_addrs = 172.16.3.20
+    remote_addrs = 172.16.3.10
+    proposals = aes256gcm16-prfsha384-ecp384
+    mobike = no
+    local {
+      auth = pubkey
+      id = gw-branch.g03.scp.lab
+      certs = g03-t8-rogue.crt
+    }
+    remote {
+      auth = pubkey
+      id = gw-hq.g03.scp.lab
+      cacerts = root.crt
+      revocation = strict
+    }
+  }
+}
+EOF
+swanctl --load-creds
+swanctl --load-conns --file /etc/swanctl/g03-t8-rogue.conf
+swanctl --initiate --ike t8-rogue --timeout 8 || true
+'
+loaded certificate from '/etc/swanctl/x509/gw-branch.crt'
+loaded certificate from '/etc/swanctl/x509/g03-t8-rogue.crt'
+loaded certificate from '/etc/swanctl/x509/issuing.crt'
+loaded certificate from '/etc/swanctl/x509ca/root.crt'
+loaded certificate from '/etc/swanctl/x509crl/root.crl'
+loaded certificate from '/etc/swanctl/x509crl/issuing.crl'
+loaded ECDSA key from '/etc/swanctl/private/gw-branch.key'
+loaded ECDSA key from '/etc/swanctl/private/g03-t8-rogue.key'
+loaded connection 't8-rogue'
+successfully loaded 1 connections, 1 unloaded
+initiate failed: establishing IKE_SA 't8-rogue' failed
+[IKE] initiating IKE_SA t8-rogue[6] to 172.16.3.10
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+[NET] sending packet: from 172.16.3.20[500] to 172.16.3.10[500] (296 bytes)
+[NET] received packet: from 172.16.3.10[500] to 172.16.3.20[500] (349 bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) CERTREQ N(FRAG_SUP) N(HASH_ALG) N(CHDLESS_SUP) N(MULT_AUTH) ]
+[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384
+[IKE] received cert request for "CN=AABU SCP Root CA g03"
+[IKE] received cert request for "CN=AABU SCP Issuing CA g03"
+[IKE] sending cert request for "CN=AABU SCP Root CA g03"
+[IKE] authentication of 'gw-branch.g03.scp.lab' (myself) with ECDSA_WITH_SHA384_DER successful
+[IKE] sending end entity cert "CN=gw-branch.g03.scp.lab"
+[ENC] generating IKE_AUTH request 1 [ IDi CERT N(INIT_CONTACT) CERTREQ IDr AUTH N(MULT_AUTH) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+[NET] sending packet: from 172.16.3.20[500] to 172.16.3.10[500] (848 bytes)
+[NET] received packet: from 172.16.3.10[500] to 172.16.3.20[500] (65 bytes)
+[ENC] parsed IKE_AUTH response 1 [ N(AUTH_FAILED) ]
+[IKE] received AUTHENTICATION_FAILED notify error
+$ docker exec scp-g03-m1-gw-hq-1 tail -120 /run/charon.log
+06[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+06[CFG]   reached self-signed root ca with a path length of 1
+06[CFG] checking certificate status of "CN=gw-branch.g03.scp.lab"
+06[CFG]   using trusted certificate "CN=AABU SCP Issuing CA g03"
+06[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+06[CFG]   reached self-signed root ca with a path length of 0
+06[CFG]   crl correctly signed by "CN=AABU SCP Issuing CA g03"
+06[CFG]   crl is valid: until Dec 27 16:23:24 2026
+06[CFG]   using cached crl
+06[CFG] certificate status is good
+06[CFG] checking certificate status of "CN=AABU SCP Issuing CA g03"
+06[CFG]   using trusted certificate "CN=AABU SCP Root CA g03"
+06[CFG]   crl correctly signed by "CN=AABU SCP Root CA g03"
+06[CFG]   crl is valid: until Jan 25 16:23:24 2027
+06[CFG]   using cached crl
+06[CFG] certificate status is good
+06[IKE] signature validation failed, looking for another key
+06[ENC] generating IKE_AUTH response 1 [ N(AUTH_FAILED) ]
+06[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (65 bytes)
+08[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (296 bytes)
+08[ENC] parsed IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+08[IKE] 172.16.3.20 is initiating an IKE_SA
+08[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384
+08[IKE] sending cert request for "CN=AABU SCP Root CA g03"
+08[IKE] sending cert request for "CN=AABU SCP Issuing CA g03"
+08[ENC] generating IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) CERTREQ N(FRAG_SUP) N(HASH_ALG) N(CHDLESS_SUP) N(MULT_AUTH) ]
+08[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (349 bytes)
+10[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (925 bytes)
+10[ENC] parsed IKE_AUTH request 1 [ IDi CERT N(INIT_CONTACT) CERTREQ IDr AUTH SA TSi TSr N(MULT_AUTH) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+10[IKE] received cert request for "CN=AABU SCP Root CA g03"
+10[IKE] received end entity cert "CN=gw-branch.g03.scp.lab"
+10[CFG] looking for peer configs matching 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+10[CFG] selected peer config 'campus'
+10[CFG]   using certificate "CN=gw-branch.g03.scp.lab"
+10[CFG]   using trusted intermediate ca certificate "CN=AABU SCP Issuing CA g03"
+10[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+10[CFG]   reached self-signed root ca with a path length of 1
+10[CFG] checking certificate status of "CN=gw-branch.g03.scp.lab"
+10[CFG]   using trusted certificate "CN=AABU SCP Issuing CA g03"
+10[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+10[CFG]   reached self-signed root ca with a path length of 0
+10[CFG]   crl correctly signed by "CN=AABU SCP Issuing CA g03"
+10[CFG]   crl is valid: until Dec 27 16:23:24 2026
+10[CFG]   using cached crl
+10[CFG] certificate status is good
+10[CFG] checking certificate status of "CN=AABU SCP Issuing CA g03"
+10[CFG]   using trusted certificate "CN=AABU SCP Root CA g03"
+10[CFG]   crl correctly signed by "CN=AABU SCP Root CA g03"
+10[CFG]   crl is valid: until Jan 25 16:23:24 2027
+10[CFG]   using cached crl
+10[CFG] certificate status is good
+10[IKE] authentication of 'gw-branch.g03.scp.lab' with ECDSA_WITH_SHA256_DER successful
+10[IKE] authentication of 'gw-hq.g03.scp.lab' (myself) with ECDSA_WITH_SHA256_DER successful
+10[IKE] sending end entity cert "CN=gw-hq.g03.scp.lab"
+10[IKE] sending issuer cert "CN=AABU SCP Issuing CA g03"
+10[IKE] IKE_SA campus[5] established between 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+10[IKE] scheduling rekeying in 8311s
+10[IKE] maximum IKE_SA lifetime 11911s
+10[CFG] selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ
+10[IKE] CHILD_SA lan{4} established with SPIs c1260c90_i cf11cc64_o and TS 10.3.1.0/24 === 10.3.2.0/24
+10[ENC] generating IKE_AUTH response 1 [ IDr CERT CERT AUTH SA TSi TSr ]
+10[ENC] splitting IKE message (1383 bytes) into 2 fragments
+10[ENC] generating IKE_AUTH response 1 [ EF(1/2) ]
+10[ENC] generating IKE_AUTH response 1 [ EF(2/2) ]
+10[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (1252 bytes)
+10[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (196 bytes)
+14[IKE] sending DPD request
+14[ENC] generating INFORMATIONAL request 0 [ ]
+14[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+07[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+07[ENC] parsed INFORMATIONAL request 2 [ ]
+07[ENC] generating INFORMATIONAL response 2 [ ]
+07[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+05[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (57 bytes)
+05[ENC] parsed INFORMATIONAL response 0 [ ]
+11[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (65 bytes)
+11[ENC] parsed INFORMATIONAL request 3 [ D ]
+11[IKE] received DELETE for IKE_SA campus[5]
+11[IKE] deleting IKE_SA campus[5] between 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+11[IKE] IKE_SA deleted
+11[ENC] generating INFORMATIONAL response 3 [ ]
+11[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (57 bytes)
+08[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (296 bytes)
+08[ENC] parsed IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+08[IKE] 172.16.3.20 is initiating an IKE_SA
+08[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384
+08[IKE] sending cert request for "CN=AABU SCP Root CA g03"
+08[IKE] sending cert request for "CN=AABU SCP Issuing CA g03"
+08[ENC] generating IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) CERTREQ N(FRAG_SUP) N(HASH_ALG) N(CHDLESS_SUP) N(MULT_AUTH) ]
+08[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (349 bytes)
+12[NET] received packet: from 172.16.3.20[500] to 172.16.3.10[500] (848 bytes)
+12[ENC] parsed IKE_AUTH request 1 [ IDi CERT N(INIT_CONTACT) CERTREQ IDr AUTH N(MULT_AUTH) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+12[IKE] received cert request for "CN=AABU SCP Root CA g03"
+12[IKE] received end entity cert "CN=gw-branch.g03.scp.lab"
+12[CFG] looking for peer configs matching 172.16.3.10[gw-hq.g03.scp.lab]...172.16.3.20[gw-branch.g03.scp.lab]
+12[CFG] selected peer config 'campus'
+12[CFG]   using certificate "CN=gw-branch.g03.scp.lab"
+12[CFG] no issuer certificate found for "CN=gw-branch.g03.scp.lab"
+12[CFG]   issuer is "CN=G03-T8-Rogue-Root"
+12[CFG]   using certificate "CN=gw-branch.g03.scp.lab"
+12[CFG]   using trusted intermediate ca certificate "CN=AABU SCP Issuing CA g03"
+12[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+12[CFG]   reached self-signed root ca with a path length of 1
+12[CFG] checking certificate status of "CN=gw-branch.g03.scp.lab"
+12[CFG]   using trusted certificate "CN=AABU SCP Issuing CA g03"
+12[CFG]   using trusted ca certificate "CN=AABU SCP Root CA g03"
+12[CFG]   reached self-signed root ca with a path length of 0
+12[CFG]   crl correctly signed by "CN=AABU SCP Issuing CA g03"
+12[CFG]   crl is valid: until Dec 27 16:23:24 2026
+12[CFG]   using cached crl
+12[CFG] certificate status is good
+12[CFG] checking certificate status of "CN=AABU SCP Issuing CA g03"
+12[CFG]   using trusted certificate "CN=AABU SCP Root CA g03"
+12[CFG]   crl correctly signed by "CN=AABU SCP Root CA g03"
+12[CFG]   crl is valid: until Jan 25 16:23:24 2027
+12[CFG]   using cached crl
+12[CFG] certificate status is good
+12[IKE] signature validation failed, looking for another key
+12[ENC] generating IKE_AUTH response 1 [ N(AUTH_FAILED) ]
+12[NET] sending packet: from 172.16.3.10[500] to 172.16.3.20[500] (65 bytes)
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+
+$ docker exec scp-g03-m1-gw-hq-1 grep -c 'signature validation failed' /run/charon.log
+3
+OK HQ rejected the peer certificate signature
+OK HQ logged the rogue issuer and AUTH_FAILED
+OK rogue IKE SA was not installed
+$ docker exec scp-g03-m1-gw-branch-1 rm -f /etc/swanctl/g03-t8-rogue.conf /etc/swanctl/private/g03-t8-rogue.key /etc/swanctl/x509/g03-t8-rogue.crt
+
+$ docker exec scp-g03-m1-gw-branch-1 rm -rf /tmp/g03-t8-rogue
+
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --load-creds --clear
+loaded certificate from '/etc/swanctl/x509/gw-branch.crt'
+loaded certificate from '/etc/swanctl/x509/issuing.crt'
+loaded certificate from '/etc/swanctl/x509ca/root.crt'
+loaded certificate from '/etc/swanctl/x509crl/root.crl'
+loaded certificate from '/etc/swanctl/x509crl/issuing.crl'
+loaded ECDSA key from '/etc/swanctl/private/gw-branch.key'
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --load-conns --file /etc/swanctl/swanctl.conf
+loaded connection 'campus'
+successfully loaded 1 connections, 1 unloaded
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #7, ESTABLISHED, IKEv2, e62976b8f1f80ae7_i* 4dc1a5a0b2891278_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 1s ago, rekeying in 10464s
+  lan: #5, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 1s ago, rekeying in 1846s, expires in 3599s
+    in  c221d5a2,      0 bytes,     0 packets
+    out c87edb46,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-certs --type x509
+List of X.509 End Entity Certificates
+
+  subject:  "CN=gw-branch.g03.scp.lab"
+  issuer:   "CN=AABU SCP Issuing CA g03"
+  validity:  not before Dec 26 16:23:24 2026, ok
+             not after  Dec 26 16:23:24 2027, ok (expires in 364 days)
+  serial:    27:26:f9:53:46:99:47:21:e2:64:4f:cd:4e:c2:04:ab:5b:45:d3:5c
+  altNames:  gw-branch.g03.scp.lab, 172.16.3.20
+  flags:     
+  CRL URIs:  http://pki.g03.scp.lab/crl/issuing.crl
+  authkeyId: 7f:fd:4e:0e:75:61:da:1a:6c:1d:e1:8e:46:71:60:99:85:ac:09:bb
+  subjkeyId: 6f:2b:3b:78:1e:19:f2:13:77:23:89:a1:47:30:b6:29:b1:cf:67:90
+  pubkey:    ECDSA 256 bits, has private key
+  keyid:     f7:4c:3d:a2:68:e7:bf:85:76:af:50:c1:17:ba:89:e9:62:1a:7e:fa
+  subjkey:   6f:2b:3b:78:1e:19:f2:13:77:23:89:a1:47:30:b6:29:b1:cf:67:90
+
+  subject:  "CN=gw-hq.g03.scp.lab"
+  issuer:   "CN=AABU SCP Issuing CA g03"
+  validity:  not before Dec 26 16:23:23 2026, ok
+             not after  Dec 26 16:23:23 2027, ok (expires in 364 days)
+  serial:    4b:ec:ed:17:e4:e7:75:9a:b2:59:ad:98:ef:b9:87:6c:ab:c1:59:5c
+  altNames:  gw-hq.g03.scp.lab, 172.16.3.10
+  flags:     
+  CRL URIs:  http://pki.g03.scp.lab/crl/issuing.crl
+  authkeyId: 7f:fd:4e:0e:75:61:da:1a:6c:1d:e1:8e:46:71:60:99:85:ac:09:bb
+  subjkeyId: 0b:61:45:83:bf:87:54:0c:48:df:b2:a8:ac:30:c7:84:bf:c1:37:2c
+  pubkey:    ECDSA 256 bits
+  keyid:     f5:79:f5:e3:3a:a2:5d:3c:bc:da:68:5a:b8:67:de:b0:d7:85:e9:84
+  subjkey:   0b:61:45:83:bf:87:54:0c:48:df:b2:a8:ac:30:c7:84:bf:c1:37:2c
+
+List of X.509 CA Certificates
+
+  subject:  "CN=AABU SCP Issuing CA g03"
+  issuer:   "CN=AABU SCP Root CA g03"
+  validity:  not before Dec 26 16:23:23 2026, ok
+             not after  Dec 25 16:23:23 2028, ok (expires in 729 days)
+  serial:    08:25:6e:a8:ca:b6:b7:29:65:6e:95:aa:52:19:65:a2:f1:f4:2e:bf
+  flags:     CA CRLSign 
+  CRL URIs:  http://pki.g03.scp.lab/crl/root.crl
+  pathlen:   0
+  authkeyId: af:99:bc:b0:13:c5:13:d3:65:95:74:f1:e3:f2:6e:1a:e0:60:c5:8b
+  subjkeyId: 7f:fd:4e:0e:75:61:da:1a:6c:1d:e1:8e:46:71:60:99:85:ac:09:bb
+  pubkey:    ECDSA 384 bits
+  keyid:     ce:90:13:d1:0d:fe:90:44:4d:c4:69:9d:9b:98:bc:c5:18:ca:ef:1c
+  subjkey:   7f:fd:4e:0e:75:61:da:1a:6c:1d:e1:8e:46:71:60:99:85:ac:09:bb
+
+  subject:  "CN=AABU SCP Root CA g03"
+  issuer:   "CN=AABU SCP Root CA g03"
+  validity:  not before Dec 26 16:23:23 2026, ok
+             not after  Dec 25 16:23:23 2031, ok (expires in 1824 days)
+  serial:    3c:3e:be:36:9b:af:6f:9c:44:77:4a:95:3a:dc:e9:f3
+  flags:     CA CRLSign self-signed 
+  pathlen:   1
+  authkeyId: af:99:bc:b0:13:c5:13:d3:65:95:74:f1:e3:f2:6e:1a:e0:60:c5:8b
+  subjkeyId: af:99:bc:b0:13:c5:13:d3:65:95:74:f1:e3:f2:6e:1a:e0:60:c5:8b
+  pubkey:    ECDSA 384 bits
+  keyid:     21:49:c6:97:88:e7:3d:43:93:2a:9f:30:7c:0a:be:ca:0f:ae:e6:58
+  subjkey:   af:99:bc:b0:13:c5:13:d3:65:95:74:f1:e3:f2:6e:1a:e0:60:c5:8b
+OK temporary rogue credential removed
+$ docker exec scp-g03-m1-gw-branch-1 swanctl --list-sas
+campus: #7, ESTABLISHED, IKEv2, e62976b8f1f80ae7_i* 4dc1a5a0b2891278_r
+  local  'gw-branch.g03.scp.lab' @ 172.16.3.20[500]
+  remote 'gw-hq.g03.scp.lab' @ 172.16.3.10[500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_384/ECP_384
+  established 2s ago, rekeying in 10463s
+  lan: #5, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed 2s ago, rekeying in 1845s, expires in 3598s
+    in  c221d5a2,      0 bytes,     0 packets
+    out c87edb46,      0 bytes,     0 packets
+    local  10.3.2.0/24
+    remote 10.3.1.0/24
+OK legitimate tunnel restored
+$ docker exec scp-g03-m1-client-br-1 curl --noproxy '*' -sS --max-time 6 --cacert /run/identity/root.crt https://portal.g03.scp.lab/baseline.txt
+SCP-M1-G03-HTTP-CLEAR
+OK HTTPS works after T8 restoration

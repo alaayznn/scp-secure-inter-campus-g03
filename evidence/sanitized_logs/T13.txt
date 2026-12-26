@@ -1,10 +1,43 @@
-2026-12-18T20:50:39+00:00
+2026-12-26T17:28:33+00:00
 $ git rev-parse --is-shallow-repository
 false
 OK complete local checkout
-$ python3 tools/scan_secrets.py --check-only
-Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
+$ 'C:\Python314\python.exe' tools/scan_secrets.py --check-only
+Secret scan PASS: 636 files/blobs, 336 historical; 0 findings.
 OK reachable Git history scanned
-Secret scan PASS: 392 files/blobs, 112 historical; 0 findings.
-python3 tests/rebuild.py
-Git scan clean. A fresh PKI and six rebuilt nodes reproduced all recorded statuses. See rebuild_review.txt.
+$ docker image inspect scp-g03-lab:ubuntu24.04-m1 --format '{{.Id}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK clean rebuild image matches recorded image
+$ docker inspect scp-g03-m1-gw-hq-1 --format '{{.Id}}'
+40dbc674d5d51c3e94440da8da46bc4849f0e4007d00f0194ab57b3d5c1cf09b
+$ docker inspect scp-g03-m1-gw-hq-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-gw-hq-1 belongs to the recorded clean rebuild
+$ docker inspect scp-g03-m1-gw-branch-1 --format '{{.Id}}'
+28c71814f759b86e6a8d3fd340e763fa1e835b2c80585c505093259822918f57
+$ docker inspect scp-g03-m1-gw-branch-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-gw-branch-1 belongs to the recorded clean rebuild
+$ docker inspect scp-g03-m1-web-hq-1 --format '{{.Id}}'
+15c740a34c646afaa43a77a99b6e51a68abcaf5751f065cdb6e0e524e2611d12
+$ docker inspect scp-g03-m1-web-hq-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-web-hq-1 belongs to the recorded clean rebuild
+$ docker inspect scp-g03-m1-kdc-1 --format '{{.Id}}'
+73372063d248f2deaec5f11e20590993740dd4347704cde4d314c2cb9739e01f
+$ docker inspect scp-g03-m1-kdc-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-kdc-1 belongs to the recorded clean rebuild
+$ docker inspect scp-g03-m1-client-br-1 --format '{{.Id}}'
+d7affa064ffd445790d9c37d41bb07523bf9eaae10731d91ea4a0c1675d23747
+$ docker inspect scp-g03-m1-client-br-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-client-br-1 belongs to the recorded clean rebuild
+$ docker inspect scp-g03-m1-attacker-1 --format '{{.Id}}'
+dc26f1cc347224ff7a80e335f2b7d7caba78af3e1405a43f82fc953605fa1b9c
+$ docker inspect scp-g03-m1-attacker-1 --format '{{.Image}}'
+sha256:61114c874ef4659eb2b4c66f4df6c565799455b65034cb9e3875355a2be14b63
+OK scp-g03-m1-attacker-1 belongs to the recorded clean rebuild
+OK clean rebuild used a fresh identity-volume prefix
+OK T1 through T12a/T12b passed on the clean rebuild
+Secret scan PASS: 636 files/blobs, 336 historical; 0 findings. Clean rebuilt image and six fresh-volume containers verified; T1-T12 passed.

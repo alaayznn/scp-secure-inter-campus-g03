@@ -16,6 +16,8 @@ Run `python3 tools/verify_snapshot.py` with cryptography 42 or newer to check th
 
 [Runtime review](sanitized_logs/runtime_review.json) records the six roles, internal networks, key file permissions and tunnel status. Forwarding is enabled inside the two gateways only. Run `python3 tests/runtime_review.py` on the active lab to repeat it. [CLI checks](sanitized_logs/crypto_cli.txt) cover binary data, key agreement and authenticated decryption failures.
 
+The current acceptance run is indexed in [results.json](sanitized_logs/results.json). T5 and T8 retain focused traces. T6 saves dated testssl JSON and console reports. T12a/T12b replay the same captured frame against a test-only weak loopback fixture and the production exchange. [T13 clean-rebuild evidence](sanitized_logs/T13_clean_rebuild.json) records the rebuilt image, six container IDs and fresh identity-volume prefix; the case also checks the full matrix and all reachable history.
+
 ## M2 demonstration
 
 [M2_Demo.mp4](../docs/M2/M2_Demo.mp4) presents selected lines of [the 19 December run](sanitized_logs/M2_demo.txt) at a slower reading pace. It is a silent rendering of the logged checks. The isolated PKI test and live campus test use different keys. Times shown are the UTC start of each check. The recording helper was moved from tmp to tools. On a healthy lab use `python3 tools/m2_record.py` to run the same functions and save M2_demo_repeat.txt without overwriting the original.

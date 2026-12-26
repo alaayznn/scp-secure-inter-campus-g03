@@ -1,0 +1,69 @@
+{
+          "clientProblem1" : [
+                            {
+                                "id"           : "engine_problem",
+                                "severity"     : "WARN",
+                                "finding"      : "No engine or GOST support via engine with your /usr/bin/openssl"
+                           }
+          ],
+          "Invocation"  : "testssl.sh --quiet --openssl /usr/bin/openssl --nodns none --ip 10.3.1.10 --severity HIGH --protocols --cipher-per-proto --jsonfile-pretty /tmp/T6-testssl-20261226T170845.196077Z.json portal.g03.scp.lab:443",
+          "at"          : "client-br:/usr/bin/openssl",
+          "version"     : "3.2.1 ",
+          "openssl"     : "OpenSSL 3.0.13 from Tue Dec 1 22:55:43 2026",
+          "startTime"   : "1798304926",
+          "scanResult"  : [
+                            {
+                                "id"           : "optimal_proto",
+                                "severity"     : "WARN",
+                                "finding"      : "Testing with portal.g03.scp.lab:443 only worked using /usr/bin/openssl."
+                           },          {
+                    "targetHost"      : "portal.g03.scp.lab",
+                    "ip"              : "10.3.1.10",
+                    "port"            : "443",
+                    "rDNS"            : "(instructed to skip DNS queries)",
+                    "service"         : "HTTP",
+                    "pretest"           : [
+
+                    ],
+                    "protocols"         : [
+                            {
+                                "id"           : "TLS1_3",
+                                "severity"     : "WARN",
+                                "finding"      : "unexpected results"
+                           },{
+                                "id"           : "NPN",
+                                "severity"     : "WARN",
+                                "finding"      : "not possible for TLS 1.3-only hosts"
+                           }
+                    ],
+                    "grease"            : [
+
+                    ],
+                    "ciphers"           : [
+
+                    ],
+                    "serverPreferences" : [
+
+                    ],
+                    "fs"                : [
+
+                    ],
+                    "serverDefaults"    : [
+
+                    ],
+                    "vulnerabilities"   : [
+
+                    ],
+                    "cipherTests"       : [
+
+                    ],
+                    "browserSimulations": [
+
+                    ],
+                    "rating"            : [
+
+                    ]
+          }
+          ],
+                    "scanTime"  : 35
+}
