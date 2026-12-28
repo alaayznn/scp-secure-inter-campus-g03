@@ -35,8 +35,8 @@ wsl.exe -d SCP-G03-Lab -u root -- python3 tools/lab.py down
 
 | Member | Student ID | Proposed technical responsibility |
 |---|---|---|
-| الاء يزن احمد الزعبي | 2350906014 | Network integration, IPsec, firewall and rebuild |
-| ريتاج ثائر محمود صافي | 2300906130 | PKI, TLS, staff access and revocation |
+| الاء يزن احمد الزعبي | 2350906014 | PKI, TLS, staff access and revocation |
+| ريتاج ثائر محمود صافي | 2300906130 | Network integration, IKEv2, firewall and rebuild |
 | ليان احمد عبدالله البرماوي | 2300906016 | Crypto tool, ticket authentication and evidence review |
 
 The [allocation](contribution/individual_contributions.pdf) describes planned responsibilities. Automated work is recorded separately from student contributions.

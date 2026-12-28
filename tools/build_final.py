@@ -151,8 +151,8 @@ class Book:
         self.roster()
         self.h('Proposed allocation')
         self.grid([['Student ID','Technical responsibility','Discussion focus']]+[[m['student_id'],m['planned_role'],q] for m,q in zip(TEAM,[
-            'Trace a branch request, explain the WAN capture and demonstrate recovery after the daemon stops.',
             'Compare a leaf profile with its issuer. Explain CRL publication, verification depth and the reload window.',
+            'Trace a branch request, explain the WAN capture and demonstrate recovery after the daemon stops.',
             'Explain the test vectors, session derivation, ticket lifetimes and the atomic duplicate check.'])],[98,176,225])
         self.h('Contribution record')
         self.text('The table allocates responsibilities for study and discussion. The M1 record identifies 2350906014 as the requester of the baseline run. The later implementation, integration, automated tests and documentation were prepared with Codex. The logs identify the automated runner. Independent implementation or retesting by a named student has not been verified.')
